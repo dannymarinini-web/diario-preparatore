@@ -153,6 +153,14 @@ details[open]>:not(summary){animation:vin .25s ease-out}
 .bigk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 10px;text-align:center}.bigk>div{background:var(--pan);border-radius:14px;padding:18px 10px}.bigk span{display:block;font-size:14px;font-weight:600;color:var(--mute)}.bigk b{display:block;font:700 52px/1.05 "Barlow Condensed",sans-serif;margin-top:6px}.bigk b small{font-size:22px;color:inherit;display:inline}.bigk>div>small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
 .smk{display:flex;justify-content:center;gap:28px;text-align:center;margin-bottom:8px}.smk span{display:block;font-size:13px;color:var(--mute);font-weight:600}.smk b{font:700 24px "Barlow Condensed",sans-serif}
 details.drop{border:1px solid var(--line);border-radius:12px;margin-top:12px;padding:0 14px}details.drop>summary{list-style:none;cursor:pointer;font:700 20px "Barlow Condensed",sans-serif;min-height:52px;display:flex;align-items:center}details.drop>summary::-webkit-details-marker{display:none}details.drop>summary::after{content:"＋";margin-left:auto;font-size:22px}details.drop[open]>summary::after{content:"－"}details.drop[open]{padding-bottom:14px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;background:var(--pan);border-radius:18px;padding:34px 18px 30px;margin:8px 0 26px}.hero h2{font:700 46px/1 "Barlow Condensed",sans-serif;margin:0}.hdate{font-weight:700;display:flex;flex-direction:column;gap:6px;align-items:center}.hdate input{font-size:20px;font-weight:700;text-align:center;min-height:52px;max-width:240px}
+.btn.go{font:700 28px "Barlow Condensed",sans-serif;min-height:72px;width:100%;max-width:320px;border-radius:16px;letter-spacing:.02em}
+.sedh{font-size:26px;margin-bottom:6px}
+details.gold{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}details.gold>summary{cursor:pointer;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center;list-style:none;color:var(--red)}details.gold>summary::after{content:"＋";margin-left:auto}details.gold[open]>summary::after{content:"－"}details.gold>summary::-webkit-details-marker{display:none}
+details.gold dl{margin:4px 0}details.gold dt{font-size:13px;color:var(--mute);font-weight:600;margin-top:8px}details.gold dd{margin:2px 0 0;font-size:14px}details.gold .ref{font-size:12px}.gmine{background:var(--pan);border-radius:8px;padding:6px 10px;font-size:14px}.gmine p{margin:4px 0}
+.tchart .tb{fill:var(--mute);opacity:.18}.tchart .tbl{stroke:var(--mute);opacity:.3;stroke-width:6}.tchart .tm{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 4}.tchart .tv{fill:none;stroke:var(--ink);stroke-width:2}.tchart .tg{stroke:var(--line);stroke-width:1}
+.tchart .tp{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}.tchart .tp.lo{fill:light-dark(#c0141b,#ff6b6b)}.tchart .tp.hi{fill:light-dark(#137333,#5fd38a)}.tchart .tp.base{fill:var(--mute)}
+.lg.band{display:inline-block;width:18px;height:10px;background:var(--mute);opacity:.3;border-radius:2px;margin-right:4px;vertical-align:middle}
 .chartbox{position:relative;background:var(--pan);border-radius:12px;padding:14px 14px 50px}.ctit{font-size:20px;margin-bottom:6px}
 .wchart{display:block;width:100%;height:auto}.wchart .wb rect{fill:var(--ink)}.wchart .wb.lo rect{fill:light-dark(#c0141b,#ff6b6b)}.wchart .wb.na rect{fill:var(--mute);opacity:.55}
 .wchart .wv{font-family:"Barlow Condensed",sans-serif;font-weight:700;fill:var(--ink)}.wchart .wl{fill:var(--mute)}.wchart .wa{font-weight:700;fill:var(--ink)}.wchart .wa.lo{fill:light-dark(#c0141b,#ff6b6b)}.wchart .wa.na{fill:var(--mute)}.wax{stroke:var(--line);stroke-width:2}
@@ -219,6 +227,7 @@ const R={
 buchheit2008:["Buchheit M",2008,"The 30-15 intermittent fitness test: accuracy for individualizing interval training of young intermittent sport players","J Strength Cond Res 22:365-374","18550949","10.1519/JSC.0b013e3181635b2e"],
 sterk2019:["Sterkowicz-Przybycień K, Fukuda DH, Franchini E",2019,"Meta-analysis to determine normative values for the Special Judo Fitness Test in male athletes","Sports (Basel) 7:194","31426342","10.3390/sports7080194"],
 sterk2014:["Sterkowicz-Przybycień KL, Fukuda DH",2014,"Establishing normative data for the Special Judo Fitness Test in female athletes using systematic review and meta-analysis","J Strength Cond Res 28:3585-3593","24910957","10.1519/JSC.0000000000000561"],
+suchomel2016:["Suchomel TJ, Nimphius S, Stone MH",2016,"The importance of muscular strength in athletic performance","Sports Med 46:1419-1449","","10.1007/s40279-016-0486-0"],
 acsm2026:["Currier BS, D'Souza AC, Singh MAF, et al.",2026,"American College of Sports Medicine Position Stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews","Med Sci Sports Exerc 58:851-872","41843416","10.1249/MSS.0000000000003897"],
 gabbett2016:["Gabbett TJ",2016,"The training-injury prevention paradox: should athletes be training smarter and harder?","Br J Sports Med 50:273-280","26758673","10.1136/bjsports-2015-095788"],
 foster2001:["Foster C, Florhaug JA, Franklin J, et al.",2001,"A new approach to monitoring exercise training","J Strength Cond Res 15:109-115","11708692",""],
@@ -241,6 +250,7 @@ glaister2008:["Glaister M, Howatson G, Pattison JR, et al.",2008,"The reliabilit
 foster1998:["Foster C",1998,"Monitoring training in athletes with reference to overtraining syndrome","Med Sci Sports Exerc 30:1164-1168","9662690","10.1097/00005768-199807000-00023"],
 hulin2016:["Hulin BT, Gabbett TJ, Lawson DW, et al.",2016,"The acute:chronic workload ratio predicts injury: high chronic workload may decrease injury risk in elite rugby league players","Br J Sports Med 50:231-236","26511006","10.1136/bjsports-2015-094817"],
 impellizzeri2020:["Impellizzeri FM, Tenan MS, Kempton T, et al.",2020,"Acute:chronic workload ratio: conceptual issues and fundamental pitfalls","Int J Sports Physiol Perform 15:907-913","32502973","10.1123/ijspp.2019-0864"],
+jiang2026:["Jiang D, Guo Z, Ling X, et al.",2026,"Indoor vs. beach men's volleyball athletes: a comparison of lower body strength and power attributes","BMC Sports Sci Med Rehabil 18","42477792","10.1186/s13102-026-01835-1"],
 cheng2025:["Cheng R, Lin W, Song L, et al.",2025,"Re-examining the reliability and validity of 30-15IFT for VO2max prediction in male collegiate soccer players: a pilot study","Front Physiol 16:1668250","41178987","10.3389/fphys.2025.1668250"],
 sanchezmedina2017:["Sánchez-Medina L, Pallarés JG, Pérez CE, et al.",2017,"Estimation of relative load from bar velocity in the full back squat exercise","Sports Med Int Open 1:E80-E88","30539090","10.1055/s-0043-102933"],
 gonzalezbadillo2010:["González-Badillo JJ, Sánchez-Medina L",2010,"Movement velocity as a measure of loading intensity in resistance training","Int J Sports Med 31:347-352","20180176","10.1055/s-0030-1248333"],
@@ -254,6 +264,12 @@ pareja2017:["Pareja-Blanco F, Rodríguez-Rosell D, Sánchez-Medina L, et al.",20
 claudino2017:["Claudino JG, Cronin J, Mezêncio B, et al.",2017,"The countermovement jump to monitor neuromuscular status: a meta-analysis","J Sci Med Sport 20:397-402","27663764","10.1016/j.jsams.2016.08.011"],
 mclean2010:["McLean BD, Coutts AJ, Kelly V, et al.",2010,"Neuromuscular, endocrine, and perceptual fatigue responses during different length between-match microcycles in professional rugby league players","Int J Sports Physiol Perform 5:367-383","20861526","10.1123/ijspp.5.3.367"],
 varga2026:["Varga Z, Lukács G, Gárdonyi A, et al.",2026,"Preliminary field evaluation and exploratory external-association analysis of a modified wellness questionnaire for short-term monitoring in elite male water polo players","Front Sports Act Living 8:1902609","42682523","10.3389/fspor.2026.1902609"],
+he2026:["He A, Wang P, Franchini E, et al.",2026,"Relationships between general physical performance and judo-specific power outputs in elite judo athletes: an allometric approach","BMC Sports Sci Med Rehabil 18:413","42732077","10.1186/s13102-026-02003-1"],
+sole2018:["Sole CJ, Suchomel TJ, Stone MH",2018,"Preliminary scale of reference values for evaluating reactive strength index-modified in male and female NCAA Division I athletes","Sports (Basel) 6:133","30380639","10.3390/sports6040133"],
+mcmahon2022:["McMahon JJ, Ripley NJ, Comfort P",2022,"Force plate-derived countermovement jump normative data and benchmarks for professional rugby league players","Sensors (Basel) 22:8669","36433265","10.3390/s22228669"],
+valenzuela2020:["Valenzuela PL, McGuigan M, Sánchez-Martínez G, et al.",2020,"Reference power values for the jump squat exercise in elite athletes: a multicenter study","J Sports Sci 38:2273-2278","","10.1080/02640414.2020.1783150"],
+montoro2024:["Montoro-Bombú R, Sarmento H, Elferink-Gemser MT, et al.",2024,"The integral reactive strength index: an accurate measurement for evaluating drop jump performance in sprinter athletes","Appl Sci 14:4964","","10.3390/app14124964"],
+tessier2013:["Tessier JF, Basset FA, Simoneau M, Teasdale N",2013,"Lower-limb power cannot be estimated accurately from vertical jump tests","J Hum Kinet 38:5-13","24235979","10.2478/hukin-2013-0040"],
 shimano2006:["Shimano T, Kraemer WJ, Spiering BA, et al.",2006,"Relationship between the number of repetitions and selected percentages of one repetition maximum in free weight exercises in trained and untrained men","J Strength Cond Res 20:819-823","","","https://www.bisp-surf.de/Record/PU201205003424/Solr"],
 haischer2023:["Haischer MH, Carzoli JP, Cooke DM, et al.",2023,"Predicting total back squat repetitions from repetition velocity and velocity loss","J Hum Kinet 87:167-178","37229411","10.5114/jhk/162021"],
 cholewa2019:["Cholewa JM, Atalag O, Zinchenko A, et al.",2019,"Anthropometrical determinants of deadlift variant performance","J Sports Sci Med 18:448-453","31427866",""],
@@ -353,7 +369,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---- Menu a tendina: test e calcolatori ----
 const TESTS=[["all","Tutti i test"],["0","Benessere"],["1","CMJ"],["2","Drop jump (RSI)"],["3","VBT squat"],["4","VBT panca piana"],["5","VBT stacco"],["6","Sprint 10/20/30 m"],["7","Cambio di direzione (505)"]];
 let tSel='all',kSel='c1rm';try{tSel=localStorage.getItem('diario-test')||'all';kSel=localStorage.getItem('diario-calc')||'c1rm'}catch(e){}
-function applyTF(){const f=$('dform'),s=$('dTest');if(!f||!s)return;[...f.children].forEach((c,i)=>c.hidden=tSel!=='all'&&String(i)!==tSel);s.onchange=()=>{tSel=s.value;try{localStorage.setItem('diario-test',tSel)}catch(e){}applyTF()}}
+function applyTF(){const f=$('dform'),s=$('dTest');if(!f||!s)return;renderRTrend();[...f.children].forEach((c,i)=>c.hidden=tSel!=='all'&&String(i)!==tSel);s.onchange=()=>{tSel=s.value;try{localStorage.setItem('diario-test',tSel)}catch(e){}applyTF()}}
 function applyCF(){const s=$('kPick');const arts=[...$('t-calc').querySelectorAll('article.calc')];if(!arts.some(a=>a.id===kSel))kSel=arts[0].id;
  if(!s.options.length)s.innerHTML=arts.map(a=>`<option value="${a.id}">${a.querySelector('h3').textContent}</option>`).join('');s.value=kSel;arts.forEach(a=>a.hidden=a.id!==kSel)}
 $('kPick').onchange=e=>{kSel=e.target.value;try{localStorage.setItem('diario-calc',kSel)}catch(e){}applyCF()};
@@ -494,17 +510,18 @@ function renderDaily(){
  const liftCard=l=>{const L=D.vbt[l];const mv=(a.mvt&&a.mvt[l])||'';return `<article class="calc"><h3>VBT · ${LIFTS[l].n}</h3><p class="note">Per ogni carico: kg e ${LIFTS[l].vel} della ripetizione migliore, alla massima velocità intenzionale. Servono almeno 2 carichi; i più affidabili sono quelli dal 70 al 90 % 1RM.</p>
   <table class="mini"><thead><tr><th>Carico (kg)</th><th>Velocità (m/s)</th><th>% 1RM stimato</th></tr></thead><tbody>${L.pts.map((p,i)=>`<tr><td>${inp(`vbt.${l}.pts.${i}.0`,p[0],'kg',90)}</td><td>${inp(`vbt.${l}.pts.${i}.1`,p[1],'m/s',90)}</td><td class="v" id="pp-${l}-${i}">—</td></tr>`).join('')}</tbody></table>${add('vbt.'+l+'.pts','+ carico')}
   <div class="fgrid" style="margin-top:8px"><label>Velocità al 1RM dell'atleta (m/s)<input type="number" step="0.01" data-mvt="${l}" value="${mv}" placeholder="${LIFTS[l].mvt?'riferimento '+String(LIFTS[l].mvt).replace('.',','):'misurala al massimale'}"></label><label>Serie: velocità 1ª ripetizione<input type="number" step="any" data-p="vbt.${l}.v1" value="${esc(L.v1)}"></label><label>Velocità ultima ripetizione<input type="number" step="any" data-p="vbt.${l}.vn" value="${esc(L.vn)}"></label></div>
-  <div class="out" id="out-${l}"></div></article>`};
+  <div class="out" id="out-${l}"></div>${goldBox(l,a)}</article>`};
  const r=last?readyRows(a,last):'';
  box.innerHTML=`<p class="status" aria-live="polite"></p>
  ${last?`<h3 style="margin-top:12px">Readiness del ${last.d.slice(8)}/${last.d.slice(5,7)}/${last.d.slice(0,4)}</h3><div class="legend"><span class="st lo">sotto la norma</span><span class="st ok">nella norma</span><span class="st hi">sopra la norma</span><span class="st base">linea di base in costruzione</span></div>${r}`:''}
  <h3 style="margin-top:22px">Giornata di test</h3>
  <div class="athbar"><label class="inl">Data <input type="date" id="dDate" value="${D.d}"></label></div>
  <label class="pick">Test da registrare<select id="dTest" aria-controls="dform">${TESTS.map(([v,l])=>`<option value="${v}"${tSel===v?" selected":""}>${l}</option>`).join("")}</select></label>
+ <div id="rTrend" style="margin-top:12px"></div>
  <div class="kgrid" style="margin-top:12px" id="dform">
  <article class="calc"><h3>Benessere</h3><p class="note">Da 1 a 5, dove 5 è lo stato migliore. Da compilare al risveglio o prima dell'allenamento.</p><div class="fgrid">${WITEMS.map(([k,l])=>`<label>${l}<select data-p="w.${k}"><option value="">—</option>${[1,2,3,4,5].map(v=>`<option${+D.w[k]===v?' selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div><div class="out" id="out-w"></div></article>
- <article class="calc"><h3>CMJ</h3><p class="note">Mani sui fianchi; per il monitoraggio conta la media delle prove, più sensibile del salto migliore.</p><div class="trials">${D.cmj.map((x,i)=>inp('cmj.'+i,x,'cm',80)).join('')}${add('cmj','+ prova')}</div><div class="out" id="out-cmj"></div></article>
- <article class="calc"><h3>Drop jump</h3><p class="note">Stessa altezza del box ogni giorno. Altezza del salto (cm) e tempo di contatto (ms) per ogni prova.</p><table class="mini"><thead><tr><th>Altezza (cm)</th><th>Contatto (ms)</th></tr></thead><tbody>${D.dj.map((p,i)=>`<tr><td>${inp(`dj.${i}.0`,p[0],'cm',90)}</td><td>${inp(`dj.${i}.1`,p[1],'ms',90)}</td></tr>`).join('')}</tbody></table>${add('dj','+ prova')}<div class="out" id="out-dj"></div></article>
+ <article class="calc"><h3>CMJ</h3><p class="note">Mani sui fianchi; per il monitoraggio conta la media delle prove, più sensibile del salto migliore.</p><div class="trials">${D.cmj.map((x,i)=>inp('cmj.'+i,x,'cm',80)).join('')}${add('cmj','+ prova')}</div><div class="out" id="out-cmj"></div>${goldBox("cmj",a)}</article>
+ <article class="calc"><h3>Drop jump</h3><p class="note">Stessa altezza del box ogni giorno. Altezza del salto (cm) e tempo di contatto (ms) per ogni prova.</p><table class="mini"><thead><tr><th>Altezza (cm)</th><th>Contatto (ms)</th></tr></thead><tbody>${D.dj.map((p,i)=>`<tr><td>${inp(`dj.${i}.0`,p[0],'cm',90)}</td><td>${inp(`dj.${i}.1`,p[1],'ms',90)}</td></tr>`).join('')}</tbody></table>${add('dj','+ prova')}<div class="out" id="out-dj"></div>${goldBox("dj",a)}</article>
  ${Object.keys(LIFTS).map(liftCard).join('')}
  <article class="calc"><h3>Sprint</h3><p class="note">Stessa partenza e stessa distanza dietro la prima fotocellula a ogni sessione.</p>${['s10','s20','s30'].map(k=>`<label>${k.slice(1)} m (s)</label><div class="trials">${D.sp[k].map((x,i)=>inp(`sp.${k}.${i}`,x,'s',80)).join('')}${add('sp.'+k,'+')}</div>`).join('')}<div class="out" id="out-sp"></div></article>
  <article class="calc"><h3>Cambio di direzione (505)</h3><p class="note">Il deficit usa il miglior 10 m della stessa giornata.</p><div class="trials">${D.cod.map((x,i)=>inp('cod.'+i,x,'s',80)).join('')}${add('cod','+ prova')}</div><div class="out" id="out-cod"></div></article>
@@ -553,7 +570,7 @@ function readyRows(a,e){const m=metrics(e,a);const rows=RIND.filter(([k])=>m[k]!
 
 // ---- Diario degli allenamenti (collegato a readiness e carico) ----
 const TTYPES=["Forza","Potenza","Velocità / sprint","Resistenza","Tecnica / specifico","Gara","Recupero","Altro"];
-const EXLIST=["Squat","Panca piana","Stacco","Power clean","Strappo","Slancio","Trazioni","Military press","Rematore","Hip thrust","Affondi","Salti / pliometria","Sprint","Cambi di direzione","Lanci palla medica","Core"];
+const EXLIST=["Squat","CMJ","Drop jump","Panca piana","Stacco","Power clean","Strappo","Slancio","Trazioni","Military press","Rematore","Hip thrust","Affondi","Salti / pliometria","Sprint","Cambi di direzione","Lanci palla medica","Core"];
 const liftOf=n=>/squat/i.test(n)?'sq':/panca|bench/i.test(n)?'bp':/stacco|deadlift/i.test(n)?'dl':null;
 function rSummary(a,d){const e=(a.daily||[]).find(x=>x.d===d);if(!e)return null;const m=metrics(e,a);
  return RIND.filter(([k])=>m[k]!=null).map(([k,l,u,dir,dd])=>{const b=baseline(a,d,k);const z=b.mu!=null&&b.sd>0?(m[k]-b.mu)/b.sd*dir:null;return{k,l,u,dd,v:m[k],b,z,st:z==null?'base':z<=-1?'lo':z>=1?'hi':'ok'}})}
@@ -577,24 +594,30 @@ function renderTrain(){
  const box=$('t-tr');if(!box)return;const a=getA();
  if(!a){box.innerHTML=noClient;return}
  if(!tDraft||tDraft.aid!==a.id)tDraft=Object.assign(blankTr(today()),{aid:a.id});
- const D=tDraft;const tr=(a.train||[]).slice().sort((x,y)=>y.d.localeCompare(x.d)||String(y.id).localeCompare(String(x.id)));
+ const D=tDraft;const go=!!(D.id||D.go);const tr=(a.train||[]).slice().sort((x,y)=>y.d.localeCompare(x.d)||String(y.id).localeCompare(String(x.id)));
  D.ex=D.ex.map(normEx);
  const exCard=(e,i)=>`<article class="exc"><div class="exh"><input type="text" list="exl" data-en="${i}" value="${esc(e.n)}" placeholder="Esercizio ${i+1}" aria-label="Nome esercizio ${i+1}"><button type="button" class="btn sm vbtb" data-vbt="${i}" aria-pressed="${!!e.v}" aria-label="Registra la velocità (VBT) per l'esercizio ${i+1}">VBT</button><button type="button" class="btn ghost sm" data-exdel="${i}" aria-label="Togli esercizio ${i+1}">Togli</button></div>
-  <table class="sets"><thead><tr><th>Serie</th><th>Rip.</th><th>kg</th><th>RPE / note</th></tr></thead><tbody>${e.s.map((x,j)=>`<tr class="g${j%2}"><td class="sn">${j+1}</td><td><input type="number" min="0" step="1" inputmode="numeric" data-s="${i}.${j}.0" value="${esc(x[0])}" aria-label="Esercizio ${i+1}, serie ${j+1}, ripetizioni"></td><td><input type="number" min="0" step="any" inputmode="decimal" data-s="${i}.${j}.1" value="${esc(x[1])}" aria-label="Esercizio ${i+1}, serie ${j+1}, kg"></td><td><input type="text" data-s="${i}.${j}.2" value="${esc(x[2])}" placeholder="es. RPE 8" aria-label="Esercizio ${i+1}, serie ${j+1}, RPE o note"></td></tr>${e.v?`<tr class="vr g${j%2}"><td class="vt">m/s</td><td colspan="3"><div class="vin"><input type="number" min="0" step="0.01" inputmode="decimal" data-s="${i}.${j}.3" value="${esc(x[3])}" placeholder="vel. media" aria-label="Esercizio ${i+1}, serie ${j+1}, velocità media della ripetizione più veloce"><input type="number" min="0" step="0.01" inputmode="decimal" data-s="${i}.${j}.4" value="${esc(x[4])}" placeholder="vel. ultima rip." aria-label="Esercizio ${i+1}, serie ${j+1}, velocità dell'ultima ripetizione"></div></td></tr>`:''}<tr class="pr g${j%2}"><td></td><td colspan="3" id="tp-${i}-${j}"></td></tr>`).join('')}</tbody></table>${e.v?`<div class="vsum" id="tvx-${i}"></div>`:''}
+  <table class="sets"><thead><tr><th>Serie</th><th>Rip.</th><th>kg</th><th>RPE / note</th></tr></thead><tbody>${e.s.map((x,j)=>`<tr class="g${j%2}"><td class="sn">${j+1}</td><td><input type="number" min="0" step="1" inputmode="numeric" data-s="${i}.${j}.0" value="${esc(x[0])}" aria-label="Esercizio ${i+1}, serie ${j+1}, ripetizioni"></td><td><input type="number" min="0" step="any" inputmode="decimal" data-s="${i}.${j}.1" value="${esc(x[1])}" aria-label="Esercizio ${i+1}, serie ${j+1}, kg"></td><td><input type="text" data-s="${i}.${j}.2" value="${esc(x[2])}" placeholder="es. RPE 8" aria-label="Esercizio ${i+1}, serie ${j+1}, RPE o note"></td></tr>${e.v?`<tr class="vr g${j%2}"><td class="vt">m/s</td><td colspan="3"><div class="vin"><input type="number" min="0" step="0.01" inputmode="decimal" data-s="${i}.${j}.3" value="${esc(x[3])}" placeholder="vel. media" aria-label="Esercizio ${i+1}, serie ${j+1}, velocità media della ripetizione più veloce"><input type="number" min="0" step="0.01" inputmode="decimal" data-s="${i}.${j}.4" value="${esc(x[4])}" placeholder="vel. ultima rip." aria-label="Esercizio ${i+1}, serie ${j+1}, velocità dell'ultima ripetizione"></div></td></tr>`:''}<tr class="pr g${j%2}"><td></td><td colspan="3" id="tp-${i}-${j}"></td></tr>`).join('')}</tbody></table>${e.v?`<div class="vsum" id="tvx-${i}"></div>`:''}${goldBox(goldKind(e.n),a)}
   <div class="acts" style="margin-top:6px"><button type="button" class="btn sm" data-sadd="${i}">+ serie</button>${e.s.length>1?`<button type="button" class="btn ghost sm" data-sdel="${i}">− ultima serie</button>`:''}</div></article>`;
  const days=[];for(let i=0;i<14;i++){const d=addD(today(),-i);const ss=tr.filter(s=>s.d===d);if(ss.length)days.push({d,ss})}
  box.innerHTML=`<p class="status" aria-live="polite"></p>
- <h3>${D.id?'Modifica seduta':'Nuova seduta'}</h3>
- <div class="fgrid" id="tform"><label>Data<input type="date" id="tDate" value="${D.d}"></label><label>Tipo<select data-t="ty">${TTYPES.map(t=>`<option${D.ty===t?' selected':''}>${t}</option>`).join('')}</select></label><label>Durata (min)<input type="number" min="1" max="600" data-t="m" value="${esc(D.m)}"></label><label>RPE della seduta (0–10, CR-10)<input type="number" min="0" max="10" step="0.5" data-t="r" value="${esc(D.r)}"></label></div>
+${go?`
+ <h3 class="sedh">${D.id?'Modifica seduta':'Seduta in corso'}</h3>
+ <div class="fgrid" id="tform"><label>Data<input type="date" id="tDate" value="${D.d}"></label><label>Tipo<select data-t="ty">${TTYPES.map(t=>`<option${D.ty===t?' selected':''}>${t}</option>`).join('')}</select></label></div>
  <datalist id="exl">${EXLIST.map(x=>`<option value="${x}">`).join('')}</datalist>
  <div class="tplbar"><select id="tTpl" aria-label="Carica un modello di seduta"><option value="">Carica un modello…</option>${store.tpl.map(m=>`<option value="${esc(m.id)}"${m.id===tplSel?' selected':''}>${esc(m.name)}</option>`).join('')}</select><button type="button" class="btn sm" id="tTplSave">Salva come modello</button>${store.tpl.length?`<button type="button" class="btn ghost sm" id="tTplDel">Elimina modello</button>`:''}</div>
  <div id="tTplForm" hidden class="tplform"><label>Nome del modello<input id="tTplName" placeholder="es. Forza A, Lower body"></label><div class="acts" style="margin-top:6px"><button type="button" class="btn pri sm" id="tTplOk">Salva modello</button><button type="button" class="btn ghost sm" id="tTplNo">Annulla</button></div></div>
  <div class="exl" style="margin-top:14px">${D.ex.map(exCard).join('')}</div>
  <button type="button" class="btn" id="tAdd" style="margin-top:10px">+ esercizio</button>
  <p class="note">«+ serie» copia ripetizioni e kg della serie precedente: cambi solo quello che serve.</p>
+ <h3 style="margin-top:18px">Fine seduta</h3>
+ <div class="fgrid"><label>Durata (min)<input type="number" min="1" max="600" data-t="m" value="${esc(D.m)}" placeholder="${D.t0?'≈ '+Math.max(1,Math.round((Date.now()-D.t0)/60000))+' min':''}"></label><label>RPE della seduta (0–10, CR-10)<input type="number" min="0" max="10" step="0.5" data-t="r" value="${esc(D.r)}"></label></div>
  <label class="blk" style="margin-top:12px;display:block">Note (sensazioni, tecnica, dolori)<input id="tNote" value="${esc(D.note)}"></label>
  <div class="out" id="tOut" style="margin-top:10px"></div>
- <div class="acts"><button class="btn pri" id="tSave">${D.id?'Salva modifiche':'Salva seduta'}</button><button class="btn" id="tClear">Svuota</button></div>
+ <div class="acts"><button class="btn pri" id="tSave">${D.id?'Salva modifiche':'Salva seduta'}</button><button class="btn ghost" id="tClear">Annulla seduta</button></div>
+`:`
+ <section class="hero"><h2>Nuova seduta</h2><label class="hdate">Data<input type="date" id="tDate" value="${D.d}"></label><button type="button" class="btn pri go" id="tGo">Inizia</button></section>
+`}
  <h3 style="margin-top:22px">Ultimi 14 giorni</h3>
  ${days.length?tbl(['Data','Sedute','sRPE (UA)','Tonnellaggio (kg)'],days.map(x=>{const ua=x.ss.reduce((t,s)=>t+(+s.m||0)*(+s.r||0),0);const to=x.ss.reduce((t,s)=>t+tonn(s),0);
   return `<tr><td data-l="Data"><b>${x.d.slice(8)}/${x.d.slice(5,7)}</b></td><td data-l="Sedute">${x.ss.map(s=>`${esc(s.ty)} · ${s.m} min · RPE ${nf(s.r,dec(s.r))}`).join('<br>')||'—'}</td><td class="v" data-l="sRPE">${x.ss.length?Math.round(ua):'—'}</td><td data-l="Tonnellaggio">${to?Math.round(to):'—'}</td></tr>`})):'<p class="empty">Nessuna seduta negli ultimi 14 giorni.</p>'}
@@ -607,15 +630,18 @@ function renderTrain(){
  <li>Perdita di velocità nella serie = (prima − ultima) / prima. In rosso sopra il 20 %: con il 20 % si ottenevano gli stessi guadagni di forza del 40 % con meno ripetizioni (soglia da Pareja-Blanco 2017, colore come scelta di impostazione). <span class="ref">${cite('pareja2017')}</span></li>
  <li>% 1RM del giorno: per squat, panca e stacco usa l'1RM stimato dalla velocità nel «Readiness» della stessa data o dei 7 giorni prima. <span class="ref">${cite('sanchezmedina2017').replace(/<br>/g,' ')} · ${cite('gonzalezbadillo2010').replace(/<br>/g,' ')}</span></li></ul></details>`;
  setStatus(STX[store.mode]);
+ const focus=sel=>{const el=box.querySelector(sel);if(el){el.focus();el.scrollIntoView?.({block:'center'})}};
+ box.querySelectorAll('[data-ted]').forEach(b=>b.onclick=()=>{const s=a.train.find(x=>x.id===b.dataset.ted);const ex=setsOf(s);if(!ex.length)ex.push({n:'',s:[blankSet()]});tDraft=Object.assign(blankTr(s.d),JSON.parse(JSON.stringify(s)),{ex,aid:a.id});renderTrain();$('tDate').scrollIntoView?.({block:'center'})});
+ box.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma';return}const id=b.dataset.tdel;a.train=a.train.filter(x=>x.id!==id);a.load=(a.load||[]).filter(x=>x.t!=='tr-'+id);persist(a);renderTrain();renderLoad()});
+ if(!go){$('tGo').onclick=()=>{D.go=true;D.t0=Date.now();D.d=$('tDate').value||D.d;renderTrain();focus('[data-en="0"]')};$('tDate').onchange=e=>{D.d=e.target.value||today()};return}
  const live=()=>{const ua=(+D.m||0)*(+D.r||0);const to=tonn(D);$('tOut').innerHTML=`<div class="kpis"><div><span>sRPE seduta</span><b>${D.m&&D.r!==''?Math.round(ua)+' UA':'—'}</b></div><div><span>Tonnellaggio</span><b>${to?Math.round(to)+' kg':'—'}</b></div></div>`;
   D.ex.forEach((e,i)=>{const l=liftOf(e.n||'');const rm=l?rmNear(a,D.d,l):null;e.s.forEach((x,j)=>{const c=$(`tp-${i}-${j}`);if(!c)return;const kg=parseFloat(x[1]);const p=[];if(rm&&kg>0)p.push(`${nf(kg/rm.v*100,0)} % dell'1RM del giorno (${nf(rm.v,1)} kg, ${rm.d.slice(8)}/${rm.d.slice(5,7)})`);
    if(e.v){const z=vbtSet(l,x);if(z.p)p.push(`velocità ≈ ${nf(z.p,0)} % 1RM`);else if(z.v1>0&&!l)p.push('per la stima del %1RM scrivi squat, panca o stacco nel nome');if(z.vl!=null)p.push(`<span class="st ${z.vl>20?'lo':'ok'}">perdita di velocità ${nf(z.vl,0)} %</span>`)}
    c.innerHTML=p.join(' · ');c.parentNode.hidden=!p.length});
    const sx=$(`tvx-${i}`);if(sx){const r=vbtEx(e);sx.innerHTML=r?`<div class="big"><span>1RM stimato dalla velocità (media delle serie ≥ 60 % 1RM)</span><b>${nf(r,1)} kg</b></div>`:`<p class="note" style="margin:4px 0 0">Per ogni serie scrivi la velocità media della ripetizione più veloce e, se vuoi, quella dell'ultima: l'app stima il %1RM e la perdita di velocità.</p>`}})};
  box.querySelectorAll('[data-t]').forEach(i=>{const h=()=>{D[i.dataset.t]=i.value;live()};i.oninput=h;i.onchange=h});
- box.querySelectorAll('[data-en]').forEach(i=>{const h=()=>{D.ex[+i.dataset.en].n=i.value;live()};i.oninput=h;i.onchange=h});
+ box.querySelectorAll('[data-en]').forEach(i=>{const h=()=>{D.ex[+i.dataset.en].n=i.value;live()};i.oninput=h;i.onchange=()=>{const k0=i.dataset.k||'';h();const k1=goldKind(i.value)||'';if(k0!==k1)renderTrain()};i.dataset.k=goldKind(i.value)||''});
  box.querySelectorAll('[data-s]').forEach(i=>{const h=()=>{const[e,j,c]=i.dataset.s.split('.').map(Number);D.ex[e].s[j][c]=i.value;live()};i.oninput=h;i.onchange=h});
- const focus=sel=>{const el=box.querySelector(sel);if(el){el.focus();el.scrollIntoView?.({block:'center'})}};
  box.querySelectorAll('[data-sadd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sadd;const s=D.ex[i].s;const l=s[s.length-1]||blankSet();s.push([l[0],l[1],'','','']);renderTrain();focus(`[data-s="${i}.${s.length-1}.1"]`)});
  box.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sdel;if(D.ex[i].s.length>1)D.ex[i].s.pop();renderTrain();focus(`[data-sadd="${i}"]`)});
  box.querySelectorAll('[data-exdel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.exdel;const e=D.ex[i];const full=e.n||e.s.some(x=>x.some(v=>String(v).trim()));if(full&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma';return}D.ex.splice(i,1);if(!D.ex.length)D.ex.push({n:'',s:[blankSet()]});renderTrain()});
@@ -629,14 +655,12 @@ function renderTrain(){
  $('tAdd').onclick=()=>{D.ex.push({n:'',s:[blankSet(),blankSet(),blankSet()]});renderTrain();focus(`[data-en="${D.ex.length-1}"]`)};
  $('tNote').oninput=e=>{D.note=e.target.value};
  $('tDate').onchange=e=>{D.d=e.target.value||today();renderTrain()};
- $('tClear').onclick=()=>{tDraft=Object.assign(blankTr(D.d),{aid:a.id});renderTrain()};
- $('tSave').onclick=()=>{const m=+D.m,r=parseFloat(D.r);if(!(m>0)||!(r>=0&&r<=10)||D.r===''){setStatus('Inserisci durata (minuti) e RPE della seduta (0–10) prima di salvare.');return}
+ $('tClear').onclick=()=>{const b=$('tClear');const full=D.ex.some(e=>e.n||e.s.some(x=>x.some(v=>String(v).trim())));if(full&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma: annulla';return}tDraft=Object.assign(blankTr(today()),{aid:a.id});renderTrain()};
+ $('tSave').onclick=()=>{if(!D.m&&D.t0)D.m=String(Math.max(1,Math.round((Date.now()-D.t0)/60000)));const m=+D.m,r=parseFloat(D.r);if(!(m>0)||!(r>=0&&r<=10)||D.r===''){setStatus('Inserisci durata (minuti) e RPE della seduta (0–10) prima di salvare.');return}
   const s={id:D.id||newId(),d:D.d,ty:D.ty,m,r,ex:D.ex.map(e=>({n:e.n.trim(),v:!!e.v,s:e.s.filter(x=>x.some(v=>String(v).trim()!==''))})).filter(e=>e.n||e.s.length).map(e=>({n:e.n,v:e.v,s:e.s.length?e.s:[blankSet()]})),note:D.note};
   a.train=(a.train||[]).filter(x=>x.id!==s.id);a.train.push(s);
   a.load=(a.load||[]).filter(x=>x.t!=='tr-'+s.id);a.load.push({d:s.d,m:s.m,r:s.r,t:'tr-'+s.id});
   persist(a);tDraft=Object.assign(blankTr(s.d),{aid:a.id});renderTrain();renderLoad();setStatus('Seduta salvata: aggiunta anche al carico.')};
- box.querySelectorAll('[data-ted]').forEach(b=>b.onclick=()=>{const s=a.train.find(x=>x.id===b.dataset.ted);const ex=setsOf(s);if(!ex.length)ex.push({n:'',s:[blankSet()]});tDraft=Object.assign(blankTr(s.d),JSON.parse(JSON.stringify(s)),{ex,aid:a.id});renderTrain();$('tDate').scrollIntoView?.({block:'center'})});
- box.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma';return}const id=b.dataset.tdel;a.train=a.train.filter(x=>x.id!==id);a.load=(a.load||[]).filter(x=>x.t!=='tr-'+id);persist(a);renderTrain();renderLoad()});
  live();
 }
 
@@ -691,6 +715,67 @@ function renderLoad(){
  $('lZoom').onclick=()=>openZoom(zt+' · '+(a.name||''),chart);
  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{a.load=a.load.filter(s=>s.t!==b.dataset.del);persist(a);renderLoad()});
 }
+
+// ---- Valori di riferimento dalla letteratura (solo dati verificati sulle fonti) ----
+const goldKind=n=>{n=String(n||'').toLowerCase();if(/drop|depth/.test(n))return 'dj';if(/\bcmj\b|contromovimento|countermovement/.test(n))return 'cmj';return liftOf(n)};
+const GOLD={
+ sq:{t:'Back squat',rows:[
+  ['Velocità media al 1RM','0,32 ± 0,03 m/s','80 uomini allenati','sanchezmedina2017'],
+  ['Velocità media a 60 / 70 / 80 / 90 % 1RM','0,95 / 0,82 / 0,67 / 0,50 m/s','stessa tabella','sanchezmedina2017'],
+  ['Perdita di velocità nella serie','fino al 20 %','stessi guadagni di forza del 40 % con il 40 % di ripetizioni in meno e più CMJ','pareja2017'],
+  ['Forza relativa','≥ 2,0 × peso corporeo','legata a sprint più veloci, salti più alti e più potenza','suchomel2016'],
+  ['Potenza media propulsiva nel jump squat (carico ottimale)','uomini 10,50 ± 2,75 W/kg · donne 8,63 ± 2,43 W/kg; velocità ≈ 1,00 m/s','684 atleti d\'élite di 16 sport; è il jump squat, non lo squat classico','valenzuela2020']]},
+ bp:{t:'Panca piana',rows:[
+  ['Velocità media propulsiva al 1RM','0,16 ± 0,04 m/s','stabile anche quando il 1RM sale','gonzalezbadillo2010'],
+  ['Velocità media propulsiva a 60 / 70 / 80 / 90 % 1RM','0,79 / 0,64 / 0,48 / 0,33 m/s','calcolate dall\'equazione %1RM = 110,893 − 64,187 × MPV','marques2025']],
+  no:'Potenza relativa al peso corporeo: non ho trovato valori di riferimento validati per la panca negli adulti.'},
+ dl:{t:'Stacco da terra',rows:[
+  ['Velocità media al 1RM','0,33 m/s','stacco classico','benavides2020'],
+  ['Velocità media a 60 / 70 / 80 / 90 % 1RM','0,80 / 0,68 / 0,57 / 0,45 m/s','stessa tabella','benavides2020'],
+  ['Velocità media al 1RM, stacco con trap bar','0,25 m/s','','janicijevic2024']],
+  no:'Potenza e forza relativa: non ho trovato valori di riferimento validati per lo stacco.'},
+ cmj:{t:'CMJ',rows:[
+  ['Altezza, atleti NCAA Division I','uomini 36 ± 7 cm · donne 27 ± 6 cm','76 uomini e 75 donne','sole2018'],
+  ['Altezza, quartile migliore','uomini 43 ± 5 cm · donne 34 ± 3 cm','stesso studio','sole2018'],
+  ['RSImod (altezza / tempo di stacco)','uomini 0,424 ± 0,102 · donne 0,314 ± 0,089 m/s; 90° percentile 0,547 / 0,434','stesso studio','sole2018'],
+  ['Altezza, rugby league professionisti','trequarti 36,4 ± 4,5 cm · avanti 34,1 ± 4,2 cm; RSImod 0,49 / 0,44','121 giocatori','mcmahon2022']],
+  no:'Potenza: la stima dall\'altezza del salto (equazione di Sayers) ha errori ampi, quindi la app la mostra solo come indicazione.'},
+ dj:{t:'Drop jump',rows:[
+  ['RSI, velocisti d\'élite, box 30 cm','2,36 ± 0,30 (100 m) · 2,34 ± 0,57 (400 m) m/s','10 atleti; contatto ≈ 0,19 s','montoro2024'],
+  ['RSI, pallavolo indoor, livello nazionale','2,08 ± 0,53 m/s','uomini','jiang2026'],
+  ['RSI, judo d\'élite','uomini 1,52 ± 0,56 m/s (box 40 cm) · donne 1,44 ± 0,48 m/s (box 30 cm)','','he2026']],
+  no:'RSI = altezza del salto (m) / tempo di contatto (s). Confronta solo valori presi dalla stessa altezza del box.'}
+};
+function goldMine(k,a){const bw=+a.bw;const out=[];
+ if(k==='sq'||k==='bp'||k==='dl'){const r=rmNear(a,today(),k);if(r)out.push(`1RM del giorno (Readiness ${r.d.slice(8)}/${r.d.slice(5,7)}): <b>${nf(r.v,1)} kg</b>${bw>0?` = <b>${nf(r.v/bw,2)} × peso corporeo</b>${k==='sq'?` <span class="st ${r.v/bw>=2?'hi':'ok'}">${r.v/bw>=2?'sopra':'sotto'} la soglia di 2,0</span>`:''}`:' · scrivi la massa nella scheda cliente per la forza relativa'}`)}
+ if(k==='cmj'){const e=(a.daily||[]).filter(x=>metrics(x,a).cmj!=null).sort((x,y)=>y.d.localeCompare(x.d))[0];if(e){const h=metrics(e,a).cmj;const g=a.sx==='F'?[27,6]:[36,7];
+  out.push(`Il tuo ultimo CMJ medio (${e.d.slice(8)}/${e.d.slice(5,7)}): <b>${nf(h,1)} cm</b> · media NCAA ${a.sx==='F'?'donne':'uomini'} ${g[0]} cm`);
+  if(bw>0){const p=60.7*h+45.3*bw-2055;if(p>0)out.push(`Potenza di picco stimata (Sayers): <b>${Math.round(p)} W = ${nf(p/bw,1)} W/kg</b> <span class="note">stima, errore ampio</span>`)}}}
+ if(k==='dj'){const e=(a.daily||[]).filter(x=>metrics(x,a).rsi!=null).sort((x,y)=>y.d.localeCompare(x.d))[0];if(e)out.push(`Il tuo ultimo RSI medio (${e.d.slice(8)}/${e.d.slice(5,7)}): <b>${nf(metrics(e,a).rsi,2)} m/s</b>`)}
+ return out};
+function goldBox(k,a){const G=GOLD[k];if(!G)return '';const mine=a?goldMine(k,a):[];
+ return `<details class="gold"><summary>Valori di riferimento · ${G.t}</summary>${mine.length?`<div class="gmine">${mine.map(x=>`<p>${x}</p>`).join('')}</div>`:''}<dl>${G.rows.map(([l,v,n,r])=>`<dt>${l}</dt><dd><b>${v}</b>${n?` · ${n}`:''} <span class="ref">${cite(r).replace(/<br>/g,' ')}</span></dd>`).join('')}</dl>${G.no?`<p class="note">${G.no}${k==='cmj'?` <span class="ref">${cite('tessier2013').replace(/<br>/g,' ')}</span>`:''}</p>`:''}</details>`}
+// ---- Readiness: andamento nel tempo con media mobile ± 1 DS (28 giorni precedenti) ----
+const TMAP={'0':'well','1':'cmj','2':'rsi','3':'rm_sq','4':'rm_bp','5':'rm_dl','6':'s10','7':'c505'};
+function rTrendChart(a,k,big){const I=RIND.find(x=>x[0]===k);const [,lab,u,dir,dd]=I;
+ const pts=(a.daily||[]).slice().sort((x,y)=>x.d.localeCompare(y.d)).map(e=>({d:e.d,v:metrics(e,a)[k]})).filter(p=>p.v!=null).slice(big?-40:-20).map(p=>{const b=baseline(a,p.d,k);const z=b.mu!=null&&b.sd>0?(p.v-b.mu)/b.sd*dir:null;return{...p,b,st:z==null?'base':z<=-1?'lo':z>=1?'hi':'ok'}});
+ if(pts.length<2)return `<p class="empty">Servono almeno 2 giornate con «${esc(lab)}» per il grafico.</p>`;
+ const W=big?760:360,H=big?380:220,L=big?54:42,Rr=12,T=16,B=big?34:28,fs=big?15:11;
+ const all=pts.flatMap(p=>[p.v,...(p.b.mu!=null?[p.b.mu-p.b.sd,p.b.mu+p.b.sd]:[])]);let mn=Math.min(...all),mx=Math.max(...all);const pad=(mx-mn||Math.abs(mx)*.1||1)*.12;mn-=pad;mx+=pad;
+ const X=i=>L+(W-L-Rr)*(pts.length===1?.5:i/(pts.length-1)),Y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
+ let band='',mean='';let run=[];const flush=()=>{if(run.length>1){band+=`<polygon class="tb" points="${run.map(i=>`${X(i).toFixed(1)},${Y(pts[i].b.mu+pts[i].b.sd).toFixed(1)}`).join(' ')} ${run.slice().reverse().map(i=>`${X(i).toFixed(1)},${Y(pts[i].b.mu-pts[i].b.sd).toFixed(1)}`).join(' ')}"/>`;mean+=`<polyline class="tm" points="${run.map(i=>`${X(i).toFixed(1)},${Y(pts[i].b.mu).toFixed(1)}`).join(' ')}"/>`}else if(run.length===1){const i=run[0];band+=`<line class="tbl" x1="${X(i)}" x2="${X(i)}" y1="${Y(pts[i].b.mu+pts[i].b.sd)}" y2="${Y(pts[i].b.mu-pts[i].b.sd)}"/>`}run=[]};
+ pts.forEach((p,i)=>{if(p.b.mu!=null&&p.b.sd>0)run.push(i);else flush()});flush();
+ const line=`<polyline class="tv" points="${pts.map((p,i)=>`${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ')}"/>`;
+ const dots=pts.map((p,i)=>`<circle class="tp ${p.st}" cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${big?6:4.5}"><title>${p.d.slice(8)}/${p.d.slice(5,7)}: ${nf(p.v,dd)} ${u}${p.b.mu!=null?` · media ${nf(p.b.mu,dd)} ± ${nf(p.b.sd,dd)}`:''}</title></circle>`).join('');
+ const lp=pts[pts.length-1];const idx=[0,Math.floor((pts.length-1)/2),pts.length-1].filter((v,i,s)=>s.indexOf(v)===i);
+ const xl=idx.map(i=>`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" class="wl" style="font-size:${fs}px">${pts[i].d.slice(8)}/${pts[i].d.slice(5,7)}</text>`).join('');
+ const yl=[mx-pad,mn+pad].map(v=>`<text x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" class="wl" style="font-size:${fs}px">${nf(v,dd)}</text><line x1="${L}" x2="${W-Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tg"/>`).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" class="wchart tchart" role="img" aria-label="${esc(lab)} nel tempo: ultimo valore ${nf(lp.v,dd)} ${u}">${yl}${band}${mean}${line}${dots}${xl}</svg>
+ <div class="legend"><span><i class="lg band"></i>media ± 1 DS (28 giorni prima)</span><span class="st lo">sotto la norma</span><span class="st ok">nella norma</span><span class="st hi">sopra la norma</span><span class="st base">base in costruzione</span></div>`}
+function renderRTrend(){const box=$('rTrend');if(!box)return;const a=getA();if(!a){box.innerHTML='';return}
+ const k=TMAP[tSel]||'cmj';const I=RIND.find(x=>x[0]===k);const t=`${I[1]}${I[2]?' ('+I[2]+')':''}`;
+ box.innerHTML=`<div class="chartbox"><h3 class="ctit">${esc(t)} nel tempo</h3>${tSel==='all'?'<p class="note" style="margin:0 0 6px">Scegli un test qui sopra per vedere il suo andamento.</p>':''}${rTrendChart(a,k,false)}<button type="button" class="zoom" id="rZoom" aria-label="Ingrandisci il grafico"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>`;
+ $('rZoom').onclick=()=>openZoom(t+' · '+(a.name||''),big=>rTrendChart(a,k,big))}
 
 
 // ---- Scrittore PDF (dall'atlante) ----
@@ -772,7 +857,7 @@ function renderOggi(){const box=$('t-oggi');if(!box)return;const a=getA();if(!a)
   <div class="acts" style="margin-top:8px"><a class="btn pri sm" href="#seduta">Nuova seduta</a>${ls?`<button type="button" class="btn sm" id="oRep">Ripeti questa seduta</button>`:''}</div></article>
  </div>
  <div class="acts"><button type="button" class="btn" id="oPdf">Report PDF di ${esc(a.name||'atleta')}</button></div>`;
- if($('oRep'))$('oRep').onclick=()=>{const ex=setsOf(ls).map(e=>({n:e.n,v:e.v,s:e.s.map(x=>[x[0],x[1],'','',''])}));tDraft=Object.assign(blankTr(today()),{ty:ls.ty,ex,aid:a.id});renderTrain();location.hash='#seduta';toast('Esercizi copiati: aggiorna carichi e ripetizioni')};
+ if($('oRep'))$('oRep').onclick=()=>{const ex=setsOf(ls).map(e=>({n:e.n,v:e.v,s:e.s.map(x=>[x[0],x[1],'','',''])}));tDraft=Object.assign(blankTr(today()),{ty:ls.ty,ex,aid:a.id,go:true,t0:Date.now()});renderTrain();location.hash='#seduta';toast('Esercizi copiati: aggiorna carichi e ripetizioni')};
  $('oPdf').onclick=()=>pdfReport(a,$('oPdf'));
 }
 
