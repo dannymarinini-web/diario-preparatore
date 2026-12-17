@@ -117,6 +117,38 @@ table.wk{font-size:14px}table.wk td,table.wk th{padding:7px 5px}
  .exs td:first-child,.exs td:nth-child(5),.exs td:nth-child(6){grid-column:1/-1}.exs input{width:100%!important}.exs td.v:empty,.exs td.v:not(:empty){font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* aspetto da app: schermata di benvenuto e animazioni semplici */
+html,body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+button,nav.bar a,.btn{user-select:none;-webkit-user-select:none}
+body.onwel header.top,body.onwel nav.bar{display:none}body.onwel{padding-bottom:0}
+#v-benvenuto{position:fixed;inset:0;z-index:8;overflow:auto;background:var(--red);color:#fff;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.wel{min-height:100%;max-width:440px;margin-inline:auto;display:flex;flex-direction:column;justify-content:center;gap:10px;transition:opacity .25s,transform .25s}
+.wel.out{opacity:0;transform:scale(.97)}
+.logo{width:76px;height:76px;border-radius:20px;background:#fff;color:var(--red);font:700 48px/76px "Barlow Condensed",sans-serif;text-align:center;box-shadow:inset 0 -12px 0 var(--sig)}
+.wt{font-size:clamp(52px,15vw,76px);color:#fff;margin-top:10px}
+.wsub{margin:0 0 14px;font-weight:600;opacity:.85}
+.wbox{background:var(--bg);color:var(--ink);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.wbox>label{font-size:15px}.wbox select{font-weight:700;font-size:18px;min-height:52px;border:2px solid var(--ink)}
+.btn.wgo{background:var(--red);border-color:var(--red);color:#fff;min-height:52px;font-size:18px;width:100%}
+.wlinks{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+.lnk{background:none;border:0;color:var(--red);font:700 15px Barlow,sans-serif;min-height:44px;padding:0 4px;cursor:pointer}
+.wform{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}.wform h3{font-size:24px}
+.wnone{margin:0;color:var(--mute)}.wnote{font-size:14px;color:var(--mute);margin:0}
+#v-benvenuto .wel>.wnote{color:#fff;opacity:.85;margin-top:6px}#t-ben{min-height:100%;display:flex}#t-ben>.wel{flex:1}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes tin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+.wel>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}.wel>:nth-child(2){animation-delay:.08s}.wel>:nth-child(3){animation-delay:.14s}.wel>:nth-child(4){animation-delay:.22s}
+main>.view:not([hidden]){animation:vin .3s ease-out}
+nav.bar a[aria-current=page] svg{animation:pop .35s ease-out}
+nav.bar a{transition:opacity .2s,color .2s}
+.btn,.cli,.lnk{transition:transform .12s,background-color .2s,box-shadow .2s}.btn:active,.cli:active,.lnk:active{transform:scale(.96)}
+.toast{animation:tin .25s ease-out}
+details[open]>:not(summary){animation:vin .25s ease-out}
+.prof{transition:background-color .2s}.prof:active{background:rgba(255,255,255,.15)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -126,7 +158,7 @@ table.wk{font-size:14px}table.wk td,table.wk th{padding:7px 5px}
 </div></header>
 
 <main>
-<section class="view" id="v-benvenuto" hidden aria-labelledby="h-b"><h2 id="h-b">Benvenuto</h2><p class="lead">Scegli il profilo su cui lavori: una squadra, un gruppo di atleti o i tuoi clienti personali. Ogni profilo ha i suoi atleti, separati dagli altri.</p><div id="t-ben"></div></section>
+<section class="view" id="v-benvenuto" hidden aria-labelledby="h-b"><div id="t-ben"></div></section>
 <section class="view" id="v-readiness" hidden aria-labelledby="h-r"><h2 id="h-r">Readiness</h2><p class="lead">Test rapidi del giorno confrontati con la linea di base del cliente.</p><div id="t-day"></div></section>
 <section class="view" id="v-seduta" hidden aria-labelledby="h-s"><h2 id="h-s">Seduta</h2><div id="t-tr"></div></section>
 <section class="view" id="v-carico" hidden aria-labelledby="h-c"><h2 id="h-c">Carico</h2><p class="lead">Carico interno con il metodo sRPE (RPE × minuti).</p><div id="t-car"></div></section>
@@ -211,7 +243,7 @@ let prof=null;try{prof=localStorage.getItem('diario-prof')}catch(e){}
 const getP=()=>store.prof.find(p=>p.id===prof)||null;
 const orphans=()=>store.list.filter(a=>!a.pr||!store.prof.some(p=>p.id===a.pr));
 const vis=()=>prof==='_none'?orphans():store.list.filter(a=>a.pr===prof);
-function selectP(id){prof=id;try{localStorage.setItem('diario-prof',id)}catch(e){}selA=null;dDraft=null;tDraft=null;refreshAll();location.hash='#readiness'}
+function selectP(id){prof=id;try{localStorage.setItem('diario-prof',id)}catch(e){}selA=null;dDraft=null;tDraft=null;refreshAll();if(location.hash==='#readiness')show();else location.hash='#readiness'}
 const LKEY='diario-clienti';
 const readLocal=()=>{try{return JSON.parse(localStorage.getItem(LKEY)||'[]')}catch(e){return[]}};
 const writeLocal=()=>{try{localStorage.setItem(LKEY,JSON.stringify(store.list))}catch(e){}};
@@ -248,25 +280,30 @@ const noClient=`<p class="empty">Nessun cliente in questo profilo. Aggiungilo ne
 let pEdit=null;
 function renderBen(){const box=$('t-ben');if(!box)return;
  const cnt=id=>store.list.filter(a=>a.pr===id).length;const orf=orphans().length;
- const card=(id,name,sub)=>`<button class="pcard" data-p="${esc(id)}" aria-pressed="${prof===id}"><b>${esc(name)}</b><small>${sub}</small></button>`;
+ const opts=[...store.prof.map(p=>[p.id,`${p.name} · ${cnt(p.id)} ${cnt(p.id)===1?'atleta':'atleti'}`]),...(orf?[['_none',`Senza profilo · ${orf} ${orf===1?'atleta':'atleti'}`]]:[])];
+ const cur=opts.some(o=>o[0]===prof)?prof:(opts[0]?opts[0][0]:'');
+ if(!opts.length&&!pEdit)pEdit='new';
  const pe=pEdit&&pEdit!=='new'?store.prof.find(p=>p.id===pEdit):null;
- box.innerHTML=`<div class="plist">${store.prof.map(p=>card(p.id,p.name,`${esc(p.ty||'')} · ${cnt(p.id)} ${cnt(p.id)===1?'atleta':'atleti'}`)).join('')}${orf?card('_none','Senza profilo',`${orf} ${orf===1?'atleta':'atleti'} da assegnare`):''}</div>
- ${!store.prof.length?`<p class="empty">Crea il primo profilo: per esempio il nome della squadra, «Clienti personal» o «Io».</p>`:''}
- <div class="acts" style="margin-top:0"><button class="btn pri" id="pNew">Nuovo profilo</button>${getP()?`<button class="btn" id="pRen">Rinomina «${esc(getP().name)}»</button>`:''}</div>
- ${pEdit?`<form class="calc" id="pForm" style="margin-top:14px" autocomplete="off"><h3>${pe?'Modifica profilo':'Nuovo profilo'}</h3><div class="fgrid"><label>Nome<input id="pName" required value="${esc(pe?pe.name:'')}" placeholder="es. Under 17, Clienti personal"></label><label>Tipo<select id="pTy">${PTYPES.map(x=>`<option${pe&&pe.ty===x?' selected':''}>${x}</option>`).join('')}</select></label></div>
- <div class="acts"><button class="btn pri" type="submit">Salva profilo</button><button class="btn ghost" type="button" id="pCancel">Annulla</button>${pe?`<button class="btn ghost" type="button" id="pDel">Elimina profilo</button>`:''}</div>${pe?`<p class="note">Eliminando il profilo i suoi atleti non si cancellano: finiscono in «Senza profilo».</p>`:''}</form>`:''}
- <p class="status" aria-live="polite"></p>`;
- box.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>{pEdit=null;selectP(b.dataset.p)});
+ box.innerHTML=`<div class="wel"><div class="logo" aria-hidden="true">D</div><h2 id="h-b" class="wt">Benvenuto</h2><p class="wsub">Diario del preparatore</p>
+ <div class="wbox">${opts.length?`<label for="pPick">Profilo</label><select id="pPick">${opts.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('')}</select>
+ <button class="btn wgo" id="pGo">Entra</button>`:`<p class="wnone">Non hai ancora un profilo: crea il primo, per esempio il nome della squadra, «Clienti personal» o «Io».</p>`}
+ <div class="wlinks"><button class="lnk" id="pNew">+ Nuovo profilo</button>${opts.length&&cur!=='_none'?`<button class="lnk" id="pRen">Modifica profilo</button>`:''}</div>
+ ${pEdit?`<form id="pForm" class="wform" autocomplete="off"><h3>${pe?'Modifica profilo':'Nuovo profilo'}</h3><label>Nome<input id="pName" required value="${esc(pe?pe.name:'')}" placeholder="es. Under 17, Clienti personal"></label><label>Tipo<select id="pTy">${PTYPES.map(x=>`<option${pe&&pe.ty===x?' selected':''}>${x}</option>`).join('')}</select></label>
+ <div class="acts"><button class="btn wgo" type="submit">Salva profilo</button>${opts.length?`<button class="lnk" type="button" id="pCancel">Annulla</button>`:''}${pe?`<button class="lnk" type="button" id="pDel">Elimina profilo</button>`:''}</div>${pe?`<p class="wnote">Eliminando il profilo i suoi atleti non si cancellano: finiscono in «Senza profilo».</p>`:''}</form>`:''}</div>
+ <p class="status wnote" aria-live="polite"></p></div>`;
+ const pick=()=>$('pPick')?$('pPick').value:'';
+ if($('pGo'))$('pGo').onclick=()=>{const v=pick();if(!v)return;pEdit=null;const w=box.querySelector('.wel');w.classList.add('out');setTimeout(()=>selectP(v),reduce?0:260)};
  $('pNew').onclick=()=>{pEdit='new';renderBen();$('pName').focus()};
- if($('pRen'))$('pRen').onclick=()=>{pEdit=prof;renderBen();$('pName').focus()};
- if(pEdit){$('pCancel').onclick=()=>{pEdit=null;renderBen()};
+ if($('pRen'))$('pRen').onclick=()=>{pEdit=pick();renderBen();$('pName').focus()};
+ if(pEdit){if($('pCancel'))$('pCancel').onclick=()=>{pEdit=null;renderBen()};
   $('pForm').onsubmit=e=>{e.preventDefault();const name=$('pName').value.trim();if(!name)return;
    if(pe){pe.name=name;pe.ty=$('pTy').value;persistP(pe);pEdit=null;refreshAll();return}
    const p={id:'p'+newId().slice(1),name,ty:$('pTy').value};store.prof.push(p);persistP(p);
    if(!store.prof.some(x=>x.id!==p.id)&&orphans().length){orphans().forEach(a=>{a.pr=p.id;persist(a)})}
-   pEdit=null;selectP(p.id)};
+   pEdit=null;prof=p.id;try{localStorage.setItem('diario-prof',p.id)}catch(e){}refreshAll();toast('Profilo «'+name+'» creato')};
   if($('pDel'))$('pDel').onclick=()=>{const b=$('pDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma: elimina «'+pe.name+'»';return}removeP(pe.id);pEdit=null;prof=null;refreshAll()}}
 }
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- Menu a tendina: test e calcolatori ----
 const TESTS=[["all","Tutti i test"],["0","Benessere"],["1","CMJ"],["2","Drop jump (RSI)"],["3","VBT squat"],["4","VBT panca piana"],["5","VBT stacco"],["6","Sprint 10/20/30 m"],["7","Cambio di direzione (505)"]];
@@ -600,7 +637,7 @@ function renderCli(){
 const VIEWS=['benvenuto','readiness','seduta','carico','calcoli','clienti'];
 function show(){const h=location.hash.slice(1);const okP=!!getP()||(prof==='_none'&&orphans().length>0);
  let v=VIEWS.includes(h)?h:(okP?'readiness':'benvenuto');if(!okP&&v!=='calcoli')v='benvenuto';
- VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});$('cLab').hidden=v==='benvenuto'||v==='calcoli';
+ VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});document.body.classList.toggle('onwel',v==='benvenuto');$('cLab').hidden=v==='benvenuto'||v==='calcoli';
  document.querySelectorAll('nav.bar a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
 addEventListener('hashchange',show);
 
