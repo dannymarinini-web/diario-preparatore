@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diario del preparatore</title>
+<meta name="claude:search" content="App per telefono per registrare gli allenamenti propri e dei clienti: diario delle sedute con esercizi, serie e carichi, readiness giornaliera (benessere, CMJ, drop jump, VBT, sprint), monitoraggio del carico con sRPE, ACWR e monotonia, e calcolatori di 1RM, frequenza cardiaca, Yo-Yo, 30-15 IFT e indici di salto. Ogni formula riporta la fonte scientifica. Interfaccia rossa da pista d'atletica con barra di navigazione in basso, come un'app di allenamento.">
+<meta name="theme-color" content="#c13e28">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diario">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Stessa identità dell'atlante: rosso pista, Barlow Condensed per titoli e numeri. Forma da app: testata con il cliente attivo, barra in basso. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#16171a,#ecebe8);--mute:light-dark(#5b5d62,#a9a8a4);--red:light-dark(#c13e28,#a8361f);--red2:light-dark(#9e2f1c,#7e2614);--pan:light-dark(#efeeeb,#1d1d1c);--line:light-dark(#d9d7d2,#34332f);--sig:#f4c430;--field:light-dark(#2f7d4f,#3d8d5d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:26px}h2{font-size:clamp(28px,6vw,38px);margin-bottom:6px}h3{font-size:22px}
+a{color:inherit}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left))}
+.top .in{max-width:1100px;margin-inline:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;justify-content:space-between}
+.top h1 span{font-weight:600;opacity:.85}
+#cSel{font:700 18px Barlow,sans-serif;min-height:44px;background:#fff;color:#16171a;border:0;border-radius:6px;padding:6px 10px;width:auto;max-width:100%}
+main{max-width:1100px;margin-inline:auto;padding:18px max(16px,env(safe-area-inset-left)) 28px}
+.view>p.lead:first-of-type{margin-top:0}
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;color:var(--bg);text-decoration:none;font:600 13px Barlow,sans-serif;opacity:.72}
+nav.bar a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.bar a[aria-current=page]{opacity:1;color:var(--sig);box-shadow:inset 0 4px 0 var(--sig)}
+nav.bar a:focus-visible{outline:3px solid var(--sig);outline-offset:-3px}
+.lead{color:var(--mute);margin:0 0 12px;max-width:70ch}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:700;font-size:14px;border-bottom:2px solid var(--ink);padding:8px 8px 6px}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+td.v{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700}
+.ref a{font-weight:600;color:var(--red);text-decoration:none}
+.ref a:hover{text-decoration:underline}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 7px;border-radius:4px;background:var(--pan);color:var(--mute);margin-top:4px}
+.note{font-size:14px;color:var(--mute);max-width:80ch}
+.scroll{overflow-x:auto}
+.chips{display:flex;flex-direction:column;gap:6px}
+.spark{display:block;width:100%;max-width:160px;height:40px}.spark polyline{fill:none;stroke:var(--red);stroke-width:2}.spark circle{fill:var(--red)}
+.st{font-weight:600}.st.lo{color:#b3261e}.st.hi{color:#1f6f3f}.st.ok{color:var(--mute)}
+:root:not([data-theme=light]) .st.lo{color:light-dark(#b3261e,#ff8a80)}:root:not([data-theme=light]) .st.hi{color:light-dark(#1f6f3f,#7fd69b)}
+.trials{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.trials input{width:86px}
+.u{font-weight:400;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:9px 16px;border-radius:6px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}.btn.ghost{border-color:var(--line)}.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.btn:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.empty{background:var(--pan);border-radius:6px;padding:12px 14px;color:var(--mute)}
+.warn{background:color-mix(in srgb,var(--sig) 30%,var(--bg));border-radius:6px;padding:8px 12px;font-size:14px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px 14px}
+label{font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+label.inl{flex-direction:row;align-items:center;gap:8px}
+input,select,textarea{font:16px Barlow,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:110px;font-size:14px}
+label.inl select,label.inl input{width:auto}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sig);outline-offset:1px}
+.athbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.status{font-size:14px;color:var(--mute);margin:6px 0}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.calc{background:var(--pan);border-radius:8px;padding:14px 16px;border-top:6px solid var(--red)}
+.calc h3{margin-bottom:8px}
+.out{margin-top:10px}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.big span{font-size:14px;font-weight:600;color:var(--mute);flex-basis:100%}
+.big b{font:700 30px "Barlow Condensed",sans-serif}.big small{font-size:14px;color:var(--mute)}
+table.mini{margin-top:8px;font-size:14px}table.mini td,table.mini th{padding:5px 6px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.kpis div{background:var(--bg);border-radius:6px;padding:10px 12px}.kpis span{display:block;font-size:13px;font-weight:600;color:var(--mute)}.kpis b{font:700 28px "Barlow Condensed",sans-serif}.kpis small{display:block;font-size:13px;color:var(--mute)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.chart{width:100%;height:auto;display:block}.chart .bar{fill:var(--red)}.chart .acl{fill:none;stroke:var(--ink);stroke-width:2.5}.chart .band8{fill:color-mix(in srgb,var(--field) 22%,transparent)}.chart .dz{stroke:var(--red2);stroke-dasharray:6 4;stroke-width:1.5}.chart .ax{font:12px Barlow,sans-serif;fill:var(--mute)}
+.method{background:var(--pan);border-radius:8px;padding:12px 16px;margin-top:18px}.method ul{margin:8px 0 0;padding-left:18px}.method li{margin-bottom:6px}
+details.method summary{cursor:pointer;font:700 20px "Barlow Condensed",sans-serif;min-height:36px;display:flex;align-items:center}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin:6px 0 16px}
+.cli{font:600 17px Barlow,sans-serif;min-height:60px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;display:flex;flex-direction:column;justify-content:center}
+.cli small{font-weight:400;color:var(--mute);font-size:13px}
+.cli[aria-pressed=true]{border:2px solid var(--ink);box-shadow:inset 6px 0 0 var(--sig)}
+.pick{max-width:420px;margin-top:6px}.pick select{font-weight:700;font-size:17px;border:2px solid var(--ink)}
+.exc{background:var(--pan);border-radius:8px;padding:10px 12px;margin-bottom:10px;border-left:6px solid var(--red)}
+.exh{display:flex;gap:8px;align-items:center}.exh input{font-weight:700;font-size:17px}
+table.sets{margin-top:6px;font-size:14px}table.sets th{font-size:13px;padding:4px 4px;border-bottom-width:1px}table.sets td{border:0;padding:3px 4px;vertical-align:middle}
+table.sets th:first-child,table.sets td.sn{width:2.6em;text-align:center;font:700 18px "Barlow Condensed",sans-serif}
+table.sets td:nth-child(2),table.sets td:nth-child(3){width:22%}table.sets tr.pr td{font-size:13px;color:var(--mute);padding-top:0}
+.sec{margin-top:26px;padding-top:16px;border-top:6px solid var(--ink)}
+.steps{margin:6px 0 0;padding-left:20px}.steps li{margin-bottom:6px}
+.bib{padding-left:22px;font-size:14px}.bib li{margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:9;max-width:90vw}
+@media(max-width:700px){.cmp{grid-template-columns:minmax(0,1fr)}nav.bar a{font-size:12px}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;font-size:13px;font-weight:700;color:var(--mute);white-space:normal}.stack td:empty{display:none}.stack td.v{font-size:18px}}
+table.wk{font-size:14px}table.wk td,table.wk th{padding:7px 5px}
+.stack td::before{font-family:Barlow,sans-serif}
+@media(max-width:600px){
+ .rdy tr{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}.rdy td{padding-inline-start:0}.rdy td::before{float:none;display:block;width:auto;margin:0;font-size:12px}
+ .rdy td:first-child,.rdy td:last-child{grid-column:1/-1}.rdy td:first-child::before,.rdy td:last-child::before{display:none}.rdy td:first-child b{font-size:17px}
+ .exs thead{display:none}.exs tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}.exs td{border:0;padding:0}
+ .exs td:first-child,.exs td:nth-child(5),.exs td:nth-child(6){grid-column:1/-1}.exs input{width:100%!important}.exs td.v:empty,.exs td.v:not(:empty){font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<h1>Diario <span>del preparatore</span></h1>
+<label class="inl" style="color:#fff">Cliente <select id="cSel" aria-label="Cliente attivo"></select></label>
+</div></header>
+
+<main>
+<section class="view" id="v-readiness" aria-labelledby="h-r"><h2 id="h-r">Readiness</h2><p class="lead">Test rapidi del giorno confrontati con la linea di base del cliente.</p><div id="t-day"></div></section>
+<section class="view" id="v-seduta" hidden aria-labelledby="h-s"><h2 id="h-s">Seduta</h2><div id="t-tr"></div></section>
+<section class="view" id="v-carico" hidden aria-labelledby="h-c"><h2 id="h-c">Carico</h2><p class="lead">Carico interno con il metodo sRPE: settimana, monotonia, strain e rapporto acuto:cronico.</p><div id="t-car"></div></section>
+<section class="view" id="v-calcoli" hidden aria-labelledby="h-k"><h2 id="h-k">Calcolatori</h2><p class="lead">Non servono clienti: scegli il calcolatore, inserisci i valori e il risultato si aggiorna mentre scrivi.</p><label class="pick">Calcolatore<select id="kPick" aria-controls="t-calc"></select></label><div id="t-calc" style="margin-top:12px"></div></section>
+<section class="view" id="v-clienti" hidden aria-labelledby="h-l"><h2 id="h-l">Clienti</h2><div id="t-cli"></div></section>
+</main>
+
+<nav class="bar" aria-label="Sezioni">
+<a href="#readiness" data-v="readiness"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Readiness</a>
+<a href="#seduta" data-v="seduta"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Seduta</a>
+<a href="#carico" data-v="carico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Carico</a>
+<a href="#calcoli" data-v="calcoli"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Calcoli</a>
+<a href="#clienti" data-v="clienti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.3 3.3 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg>Clienti</a>
+</nav>
+
+<script>
+{
+const R={
+buchheit2008:["Buchheit M",2008,"The 30-15 intermittent fitness test: accuracy for individualizing interval training of young intermittent sport players","J Strength Cond Res 22:365-374","18550949","10.1519/JSC.0b013e3181635b2e"],
+sterk2019:["Sterkowicz-Przybycień K, Fukuda DH, Franchini E",2019,"Meta-analysis to determine normative values for the Special Judo Fitness Test in male athletes","Sports (Basel) 7:194","31426342","10.3390/sports7080194"],
+sterk2014:["Sterkowicz-Przybycień KL, Fukuda DH",2014,"Establishing normative data for the Special Judo Fitness Test in female athletes using systematic review and meta-analysis","J Strength Cond Res 28:3585-3593","24910957","10.1519/JSC.0000000000000561"],
+acsm2026:["Currier BS, D'Souza AC, Singh MAF, et al.",2026,"American College of Sports Medicine Position Stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews","Med Sci Sports Exerc 58:851-872","41843416","10.1249/MSS.0000000000003897"],
+gabbett2016:["Gabbett TJ",2016,"The training-injury prevention paradox: should athletes be training smarter and harder?","Br J Sports Med 50:273-280","26758673","10.1136/bjsports-2015-095788"],
+foster2001:["Foster C, Florhaug JA, Franklin J, et al.",2001,"A new approach to monitoring exercise training","J Strength Cond Res 15:109-115","11708692",""],
+reynolds2006:["Reynolds JM, Gordon TJ, Robergs RA",2006,"Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry","J Strength Cond Res 20:584-592","16937972","10.1519/R-15304.1"],
+nuzzo2024:["Nuzzo JL, Pinto MD, Nosaka K, et al.",2024,"Maximal number of repetitions at percentages of the one repetition maximum: a meta-regression and moderator analysis of sex, age, training status, and exercise","Sports Med 54:303-321","37792272","10.1007/s40279-023-01937-7"],
+tanaka2001:["Tanaka H, Monahan KD, Seals DR",2001,"Age-predicted maximal heart rate revisited","J Am Coll Cardiol 37:153-156","11153730","10.1016/s0735-1097(00)01054-8"],
+karvonen1957:["Karvonen MJ, Kentala E, Mustala O",1957,"The effects of training on heart rate; a longitudinal study","Ann Med Exp Biol Fenn 35:307-315","13470504",""],
+ferigne2025:["Ferigne G, Martin K, Ottinger C, et al.",2025,"Playing surface impacts Yo-Yo Intermittent Recovery Test (Level 1) performance and validity of indirect VO2max estimation","Int J Exerc Sci 18:1142-1150","41079708","10.70252/PGPL8156"],
+krustrup2003:["Krustrup P, Mohr M, Amstrup T, et al.",2003,"The yo-yo intermittent recovery test: physiological response, reliability, and validity","Med Sci Sports Exerc 35:697-705","12673156","10.1249/01.MSS.0000058441.94520.32"],
+li2026:["Li J, Song Y",2026,"The 30-15 intermittent fitness test in male futsal players: reliability and validity properties","Sci Rep 16","42225855","10.1038/s41598-026-54708-5"],
+grgic2021:["Grgic J, Lazinica B, Pedisic Z",2021,"Test-retest reliability of the 30-15 Intermittent Fitness Test: a systematic review","J Sport Health Sci 10:413-418","32422345","10.1016/j.jshs.2020.04.010"],
+louit2025:["Louit L, Merlen V, Ward J, et al.",2025,"Fast start strategy in high-intensity interval training in rugby union academy players","J Sports Sci Med 24:813-823","41210093","10.52082/jssm.2025.813"],
+viano2018:["Viaño-Santasmarinas J, Rey E, Carballeira S, et al.",2018,"Effects of high-intensity interval training with different interval durations on physical performance in handball players","J Strength Cond Res 32:3389-3397","28195979","10.1519/JSC.0000000000001847"],
+ebben2010:["Ebben WP, Petushek EJ",2010,"Using the reactive strength index modified to evaluate plyometric performance","J Strength Cond Res 24:1983-1987","20634740","10.1519/JSC.0b013e3181e72466"],
+beckham2019:["Beckham GK, Suchomel TJ, Sole CJ, et al.",2019,"Influence of sex and maximum strength on reactive strength index-modified","J Sports Sci Med 18:65-72","30787653",""],
+mcguigan2006:["McGuigan MR, Doyle TL, Newton M, et al.",2006,"Eccentric utilization ratio: effect of sport and phase of training","J Strength Cond Res 20:992-995","17194252","10.1519/R-19165.1"],
+mcmahon2017:["McMahon JJ, Jones PA, Dos'Santos T, et al.",2017,"Influence of dynamic strength index on countermovement jump force-, power-, velocity-, and displacement-time curves","Sports (Basel) 5:72","29910432","10.3390/sports5040072"],
+plesa2024:["Pleša J, Ujaković F, Ribič A, et al.",2024,"Effectiveness of an individualized training based on dynamic strength index on sprinting, jumping and change of direction performance in basketball players: a randomized controlled trial","J Sports Sci Med 23:504-514","39228784","10.52082/jssm.2024.504"],
+glaister2008:["Glaister M, Howatson G, Pattison JR, et al.",2008,"The reliability and validity of fatigue measures during multiple-sprint work: an issue revisited","J Strength Cond Res 22:1597-1601","18714226","10.1519/JSC.0b013e318181ab80"],
+foster1998:["Foster C",1998,"Monitoring training in athletes with reference to overtraining syndrome","Med Sci Sports Exerc 30:1164-1168","9662690","10.1097/00005768-199807000-00023"],
+hulin2016:["Hulin BT, Gabbett TJ, Lawson DW, et al.",2016,"The acute:chronic workload ratio predicts injury: high chronic workload may decrease injury risk in elite rugby league players","Br J Sports Med 50:231-236","26511006","10.1136/bjsports-2015-094817"],
+impellizzeri2020:["Impellizzeri FM, Tenan MS, Kempton T, et al.",2020,"Acute:chronic workload ratio: conceptual issues and fundamental pitfalls","Int J Sports Physiol Perform 15:907-913","32502973","10.1123/ijspp.2019-0864"],
+cheng2025:["Cheng R, Lin W, Song L, et al.",2025,"Re-examining the reliability and validity of 30-15IFT for VO2max prediction in male collegiate soccer players: a pilot study","Front Physiol 16:1668250","41178987","10.3389/fphys.2025.1668250"],
+sanchezmedina2017:["Sánchez-Medina L, Pallarés JG, Pérez CE, et al.",2017,"Estimation of relative load from bar velocity in the full back squat exercise","Sports Med Int Open 1:E80-E88","30539090","10.1055/s-0043-102933"],
+gonzalezbadillo2010:["González-Badillo JJ, Sánchez-Medina L",2010,"Movement velocity as a measure of loading intensity in resistance training","Int J Sports Med 31:347-352","20180176","10.1055/s-0030-1248333"],
+marques2025:["Marques DL, Abohasel W, Alkahtani S, et al.",2025,"Load-velocity relationship in the free-weight horizontal and incline bench press","Sci Rep 15:26203","40681852","10.1038/s41598-025-12166-5"],
+janicijevic2024:["Janicijevic D, Senturk D, Akyildiz Z, et al.",2024,"Hexagonal barbell deadlift one-repetition maximum estimation using velocity recordings","Int J Sports Med 45:844-850","38768640","10.1055/a-2330-3001"],
+li2026dl:["Li Z, Chang Q, Chen Z, et al.",2026,"Monitoring resistance training intensity using load-intercept from the load-velocity relationship variables: the case of deadlift","J Sports Sci Med 25:282-290","41710428","10.52082/jssm.2026.282"],
+banyard2017:["Banyard HG, Nosaka K, Haff GG",2017,"Reliability and validity of the load-velocity relationship to predict the 1RM back squat","J Strength Cond Res 31:1897-1904","27669192","10.1519/JSC.0000000000001657"],
+fernandes2021:["Fernandes JFT, Dingley AF, Garcia-Ramos A, et al.",2021,"Prediction of one repetition maximum using reference minimum velocity threshold values in young and middle-aged resistance-trained males","Behav Sci (Basel) 11:71","34067058","10.3390/bs11050071"],
+caven2020:["Caven EJG, Bryan TJE, Dingley AF, et al.",2020,"Group versus individualised minimum velocity thresholds in the prediction of maximal strength in trained female athletes","Int J Environ Res Public Health 17:7811","33114479","10.3390/ijerph17217811"],
+pareja2017:["Pareja-Blanco F, Rodríguez-Rosell D, Sánchez-Medina L, et al.",2017,"Effects of velocity loss during resistance training on athletic performance, strength gains and muscle adaptations","Scand J Med Sci Sports 27:724-735","27038416","10.1111/sms.12678"],
+claudino2017:["Claudino JG, Cronin J, Mezêncio B, et al.",2017,"The countermovement jump to monitor neuromuscular status: a meta-analysis","J Sci Med Sport 20:397-402","27663764","10.1016/j.jsams.2016.08.011"],
+mclean2010:["McLean BD, Coutts AJ, Kelly V, et al.",2010,"Neuromuscular, endocrine, and perceptual fatigue responses during different length between-match microcycles in professional rugby league players","Int J Sports Physiol Perform 5:367-383","20861526","10.1123/ijspp.5.3.367"],
+varga2026:["Varga Z, Lukács G, Gárdonyi A, et al.",2026,"Preliminary field evaluation and exploratory external-association analysis of a modified wellness questionnaire for short-term monitoring in elite male water polo players","Front Sports Act Living 8:1902609","42682523","10.3389/fspor.2026.1902609"]
+};
+const SPORTS={"calcio":"Calcio","pallavolo":"Pallavolo","basket":"Pallacanestro","rugby":"Rugby a 15","pallamano":"Pallamano","mma":"MMA","pugilato":"Pugilato","kickboxing":"Kickboxing","judo":"Judo","velocita":"Atletica: velocità (100 m)","fondo":"Atletica: mezzofondo e fondo","tennis":"Tennis","nuoto":"Nuoto","ciclismo":"Ciclismo su strada","canottaggio":"Canottaggio","pallanuoto":"Pallanuoto","lotta":"Lotta","sollevamento":"Sollevamento pesi","sci":"Sci alpino","ginnastica":"Ginnastica artistica","capoeira":"Capoeira"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num={};let order=[];
+const cite=ks=>ks.split(' ').map(k=>{const r=R[k];if(!r)return '';const a=r[0].split(',')[0].replace(/ [A-ZÀ-Ý]{1,3}$/,'');return `<a href="${r[4]?`https://pubmed.ncbi.nlm.nih.gov/${r[4]}/`:`https://doi.org/${r[5]}`}" target="_blank" rel="noopener" title="${esc(r[2])}">${esc(a)} ${r[1]}</a>`}).join('<br>');
+const dec=v=>{const s=String(v);return s.includes('.')?s.split('.')[1].length:0};
+const nf=(v,d)=>Number(v).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const $=id=>document.getElementById(id);
+function tbl(head,rows,cls){return `<div class="scroll"><table class="${cls||'stack'}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`}
+const LVL={E:"Élite / professionisti",N:"Nazionale / semi-pro",A:"Amatoriale / regionale"};
+
+// ---- Archivio clienti: spazio privato (db) con ripiego nel browser ----
+const store={mode:'local',col:null,list:[],q:{}};
+const LKEY='diario-clienti';
+const readLocal=()=>{try{return JSON.parse(localStorage.getItem(LKEY)||'[]')}catch(e){return[]}};
+const writeLocal=()=>{try{localStorage.setItem(LKEY,JSON.stringify(store.list))}catch(e){}};
+const clean=a=>JSON.parse(JSON.stringify(a));
+const STX={db:'Dati salvati nel tuo spazio privato: li vedi solo tu, da qualsiasi dispositivo.',local:'Dati salvati solo su questo dispositivo: fai un backup ogni tanto dalla sezione Clienti.'};
+function persist(a){if(store.mode==='db'){const id=a.id;const p=(store.q[id]||Promise.resolve()).then(()=>store.col.doc(id).set(clean(a))).catch(()=>setStatus('Salvataggio non riuscito: riprova.'));store.q[id]=p;}writeLocal()}
+function removeA(id){store.list=store.list.filter(x=>x.id!==id);if(store.mode==='db'){store.col.doc(id).delete().catch(()=>{})}writeLocal()}
+function setStatus(t){document.querySelectorAll('.status').forEach(e=>e.textContent=t)}
+let toastT=null;function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+async function initStore(){
+ store.list=readLocal();refreshAll();
+ const c=window.claude;if(!c||!c.use)return;
+ try{const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;const uid=await user.id();if(!uid)return;
+  store.col=db.collection('data/users/'+uid);
+  store.col.onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+   const local=readLocal();store.mode='db';store.list=snap.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
+   const miss=local.filter(l=>!store.list.some(x=>x.id===l.id));
+   if(miss.length&&!store.offered){store.offered=true;store.miss=miss}
+   refreshAll()},()=>{});
+ }catch(e){}
+}
+const newId=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let selA=null;try{selA=localStorage.getItem('diario-sel')}catch(e){}
+const getA=()=>store.list.find(a=>a.id===selA)||null;
+function selectA(id){selA=id;dDraft=null;tDraft=null;try{localStorage.setItem('diario-sel',id)}catch(e){}refreshAll()}
+function refreshAll(){if(!getA()&&store.list.length)selA=store.list[0].id;renderSel();renderLoad();renderDaily();renderTrain();renderCli();setStatus(STX[store.mode])}
+function renderSel(){const s=$('cSel');s.innerHTML=store.list.length?store.list.map(x=>`<option value="${esc(x.id)}"${x.id===selA?' selected':''}>${esc(x.name||'Senza nome')}</option>`).join(''):'<option value="">Nessun cliente</option>';s.disabled=!store.list.length}
+$('cSel').onchange=e=>selectA(e.target.value);
+const noClient=`<p class="empty">Aggiungi prima un cliente nella sezione <a href="#clienti">Clienti</a> (anche te stesso): ogni dato si registra per cliente.</p>`;
+
+// ---- Menu a tendina: test e calcolatori ----
+const TESTS=[["all","Tutti i test"],["0","Benessere"],["1","CMJ"],["2","Drop jump (RSI)"],["3","VBT squat"],["4","VBT panca piana"],["5","VBT stacco"],["6","Sprint 10/20/30 m"],["7","Cambio di direzione (505)"]];
+let tSel='all',kSel='c1rm';try{tSel=localStorage.getItem('diario-test')||'all';kSel=localStorage.getItem('diario-calc')||'c1rm'}catch(e){}
+function applyTF(){const f=$('dform'),s=$('dTest');if(!f||!s)return;[...f.children].forEach((c,i)=>c.hidden=tSel!=='all'&&String(i)!==tSel);s.onchange=()=>{tSel=s.value;try{localStorage.setItem('diario-test',tSel)}catch(e){}applyTF()}}
+function applyCF(){const s=$('kPick');const arts=[...$('t-calc').querySelectorAll('article.calc')];if(!arts.some(a=>a.id===kSel))kSel=arts[0].id;
+ if(!s.options.length)s.innerHTML=arts.map(a=>`<option value="${a.id}">${a.querySelector('h3').textContent}</option>`).join('');s.value=kSel;arts.forEach(a=>a.hidden=a.id!==kSel)}
+$('kPick').onchange=e=>{kSel=e.target.value;try{localStorage.setItem('diario-calc',kSel)}catch(e){}applyCF()};
+
+const iso=d=>d.toISOString().slice(0,10);
+const today=()=>{const d=new Date();return iso(new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())))};
+const addD=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+function daily(a,end,n){const m={};(a.load||[]).forEach(s=>{m[s.d]=(m[s.d]||0)+s.m*s.r});const o=[];for(let i=n-1;i>=0;i--){const d=addD(end,-i);o.push({d,v:m[d]||0})}return o}
+function wk(a,end){const l7=daily(a,end,7).map(x=>x.v),l28=daily(a,end,28).map(x=>x.v);const sum=l7.reduce((p,c)=>p+c,0),mean=sum/7;const sd=Math.sqrt(l7.reduce((p,c)=>p+(c-mean)**2,0)/6);const mono=sd>0?mean/sd:null;const ch=l28.reduce((p,c)=>p+c,0)/4;const first=(a.load||[]).map(s=>s.d).sort()[0];const full=first&&first<=addD(end,-21);return{sum,mono,strain:mono!=null?sum*mono:null,acwr:full&&ch>0?sum/ch:null}}
+const zone=v=>v==null?'':v>=1.5?'zona di rischio (≥ 1,5)':v>=0.8&&v<=1.3?'zona 0,8–1,3':v<0.8?'sotto 0,8':'tra 1,3 e 1,5';
+function loadChart(a){const end=today(),days=daily(a,end,42);const mx=Math.max(100,...days.map(d=>d.v));const W=720,H=230,L=46,Rr=40,T=14,B=34,w=(W-L-Rr)/42;
+ const ac=days.map(d=>wk(a,d.d).acwr);const ya=v=>T+(H-T-B)*(1-Math.min(v,2.5)/2.5);
+ const pts=ac.map((v,i)=>v==null?null:`${L+w*i+w/2},${ya(v)}`);let path='',on=false;pts.forEach(p=>{if(p){path+=(on?' L':' M')+p;on=true}else on=false});
+ return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Carico giornaliero (sRPE) degli ultimi 42 giorni e ACWR">
+ <rect x="${L}" y="${ya(1.3)}" width="${W-L-Rr}" height="${ya(.8)-ya(1.3)}" class="band8"/>
+ <line x1="${L}" x2="${W-Rr}" y1="${ya(1.5)}" y2="${ya(1.5)}" class="dz"/>
+ ${[0,.5,1].map(f=>`<text x="${L-6}" y="${T+(H-T-B)*(1-f)+4}" text-anchor="end" class="ax">${Math.round(mx*f)}</text>`).join('')}
+ ${[0,.8,1.3,1.5,2].map(v=>`<text x="${W-Rr+6}" y="${ya(v)+4}" class="ax">${nf(v,1)}</text>`).join('')}
+ ${days.map((d,i)=>`<rect x="${L+w*i+1}" y="${T+(H-T-B)*(1-d.v/mx)}" width="${w-2}" height="${(H-T-B)*d.v/mx}" class="bar"><title>${d.d}: ${d.v} UA</title></rect>`).join('')}
+ <path d="${path}" class="acl"/>
+ ${[0,14,28,41].map(i=>`<text x="${L+w*i+w/2}" y="${H-12}" text-anchor="middle" class="ax">${days[i].d.slice(8)}/${days[i].d.slice(5,7)}</text>`).join('')}
+ <text x="${L}" y="${H-0}" class="ax">Barre: carico giornaliero (UA, sinistra) · linea: ACWR (destra) · fascia: 0,8–1,3 · tratteggio: 1,5</text></svg>`}
+function renderLoad(){
+ const box=$('t-car');if(!box)return;const a=getA();
+ if(!a){box.innerHTML=noClient;return}
+ const end=today(),k=wk(a,end);const ss=(a.load||[]).slice().sort((x,y)=>y.d.localeCompare(x.d));
+ const weeks=[0,1,2,3,4,5].map(i=>{const e=addD(end,-7*i);return{e,...wk(a,e)}});
+ box.innerHTML=`<p class="status" aria-live="polite"></p>
+ <div class="cmp"><div><form id="lform" class="aform"><h3>Nuova seduta</h3><div class="fgrid"><label>Data<input type="date" name="d" value="${end}" required></label><label>Durata (min)<input type="number" name="m" min="1" max="600" required></label><label>RPE (0–10, CR-10)<input type="number" name="r" min="0" max="10" step="0.5" required></label></div><div class="acts"><button class="btn pri">Aggiungi seduta</button></div></form>
+ <p class="note">Carico della seduta = RPE × minuti (sRPE, ${cite('foster2001').replace(/<br>/g,' ')}). RPE chiesto circa 30 minuti dopo la fine.</p></div>
+ <div><div class="kpis"><div><span>Carico 7 giorni</span><b>${Math.round(k.sum)} UA</b></div><div><span>Monotonia</span><b>${k.mono!=null?nf(k.mono,2):'—'}</b></div><div><span>Strain</span><b>${k.strain!=null?Math.round(k.strain):'—'}</b></div><div><span>ACWR (7:28)</span><b>${k.acwr!=null?nf(k.acwr,2):'—'}</b><small>${k.acwr!=null?zone(k.acwr):'servono 4 settimane di dati'}</small></div></div></div></div>
+ <div style="margin:22px 0">${loadChart(a)}</div>
+ ${tbl(['Settimana fino al','Carico (UA)','Monotonia','Strain','ACWR'],weeks.map(w=>`<tr><td data-l="Settimana">${w.e.slice(8)}/${w.e.slice(5,7)}/${w.e.slice(0,4)}</td><td class="v" data-l="Carico">${Math.round(w.sum)}</td><td data-l="Monotonia">${w.mono!=null?nf(w.mono,2):'—'}</td><td data-l="Strain">${w.strain!=null?Math.round(w.strain):'—'}</td><td data-l="ACWR">${w.acwr!=null?nf(w.acwr,2):'—'}</td></tr>`),'wk')}
+ <div class="method"><h3>Come si calcola e come leggerlo</h3><ul>
+ <li>Monotonia = media dei carichi giornalieri della settimana / deviazione standard (giorni di riposo = 0); strain = carico settimanale × monotonia. <span class="ref">${cite('foster1998')}</span></li>
+ <li>ACWR = carico della settimana (acuto) / media delle ultime 4 settimane (cronico). Nel rugby league un ACWR ≥ 2,11 si associava a un rischio di infortunio del 16,7 %; una media di 2 settimane ≥ 1,54 con carico cronico alto al 28,6 %. <span class="ref">${cite('hulin2016')}</span></li>
+ <li>Fascia 0,8–1,3 indicata come «sweet spot», ≥ 1,5 come zona di pericolo. <span class="ref">${cite('gabbett2016')}</span></li>
+ <li>Cautela: una revisione critica conclude che non ci sono prove per usare l'ACWR per ridurre gli infortuni; usalo come segnale, non come regola. <span class="ref">${cite('impellizzeri2020')}</span></li></ul></div>
+ <h3 style="margin-top:20px">Sedute registrate</h3>${ss.length?tbl(['Data','Minuti','RPE','sRPE (UA)',''],ss.slice(0,40).map(s=>`<tr><td data-l="Data">${s.d}${String(s.t).startsWith('tr-')?' · dal diario':''}</td><td data-l="Minuti">${s.m}</td><td data-l="RPE">${nf(s.r,dec(s.r))}</td><td class="v" data-l="sRPE">${Math.round(s.m*s.r)}</td><td><button class="btn ghost sm" data-del="${esc(s.t)}">Elimina</button></td></tr>`)):'<p class="empty">Nessuna seduta registrata.</p>'}`;
+ setStatus(STX[store.mode]);
+ $('lform').onsubmit=e=>{e.preventDefault();const f=e.target;a.load=a.load||[];const E=n=>f.elements.namedItem(n).value;a.load.push({d:E('d'),m:+E('m'),r:+E('r'),t:newId()});persist(a);renderLoad();renderTrain()};
+ box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{a.load=a.load.filter(s=>s.t!==b.dataset.del);persist(a);renderLoad()});
+}
+
+// ---- Calcolatori ----
+const T1RM={1:100,2:95,3:93,4:90,5:87,6:85,7:83,8:80,9:77,10:75,11:70,12:67,15:65};
+const repsAt=p=>{if(p<65)return null;let r=null;for(const [k,v] of Object.entries(T1RM)){if(v>=p)r=+k}return r};
+function calcHTML(){const c=k=>`<span class="ref">${cite(k).replace(/<br>/g,' · ')}</span>`;
+ return `<div class="kgrid">
+ <article class="calc" id="c1rm"><h3>1RM e zone di carico</h3><div class="fgrid"><label>Esercizio<select name="ex"><option value="cp">Panca / distensioni</option><option value="lp">Leg press</option><option value="ot">Altro</option></select></label><label>Carico (kg)<input name="w" type="number" step="0.5" value="100"></label><label>Ripetizioni a esaurimento<input name="n" type="number" min="1" max="15" value="5"></label></div><div class="out"></div>
+ <p class="note">Tabella %1RM–ripetizioni dei manuali riportata da ${c('nuzzo2024')}: la meta-analisi trova grande variabilità individuale e più ripetizioni alla leg press che alla panca. Equazioni dal 5RM: ${c('reynolds2006')}. Zone: forza ≥ 80 % 1RM, potenza 30–70 % ${c('acsm2026')}.</p></article>
+ <article class="calc" id="cfc"><h3>Frequenza cardiaca</h3><div class="fgrid"><label>Età (anni)<input name="age" type="number" value="25"></label><label>FC a riposo (bpm)<input name="rest" type="number" value="55"></label></div><div class="out"></div>
+ <p class="note">FCmax = 208 − 0,7 × età ${c('tanaka2001')}. FC bersaglio = FC riposo + % × (FCmax − FC riposo) ${c('karvonen1957')}.</p></article>
+ <article class="calc" id="cyy"><h3>Yo-Yo IR1 → VO₂max</h3><div class="fgrid"><label>Distanza (m)<input name="d" type="number" step="40" value="1800"></label><label>Superficie<select name="s"><option value="">Non indicata</option><option value="g">Erba naturale</option><option value="t">Erba sintetica</option></select></label></div><div class="out"></div>
+ <p class="note">VO₂max = distanza × 0,0084 + 36,4 (equazione riportata da ${c('ferigne2025')}). Coefficiente di variazione test-retest 4,9 %; correlazione con la corsa ad alta intensità in partita r = 0,71 ${c('krustrup2003')}.</p></article>
+ <article class="calc" id="cift"><h3>30-15 IFT: VO₂max e intervalli</h3><div class="fgrid"><label>VIFT (km/h)<input name="v" type="number" step="0.5" value="19"></label><label>Età<input name="a" type="number" value="22"></label><label>Sesso<select name="g"><option value="1">Uomo</option><option value="2">Donna</option></select></label><label>Massa (kg)<input name="bw" type="number" value="75"></label></div><div class="out"></div>
+ <p class="note">VO₂max = 28,3 − 2,15·G − 0,741·A − 0,0357·P + 0,0586·A·VIFT + 1,03·VIFT (G = 1 uomini, 2 donne) ${c('buchheit2008')} ${c('li2026')}. Protocollo: navette su 40 m, 30 s di corsa e 15 s di recupero passivo, partenza a 8 km/h e +0,5 km/h a ogni stadio, zone di tolleranza di 3 m; stop al terzo mancato arrivo consecutivo; VIFT = velocità dell'ultimo stadio completato ${c('cheng2025')}. Affidabilità: ICC 0,80–0,99, CV 1,5–6,0 % ${c('grgic2021')}. Protocolli: ${c('louit2025')} ${c('viano2018')}. Distanze in linea retta: per percorsi a navetta serve una correzione per i cambi di direzione.</p></article>
+ <article class="calc" id="cjmp"><h3>Indici di salto e forza</h3><div class="fgrid"><label>Drop jump: altezza (cm)<input name="djh" type="number" step="0.1" value="35"></label><label>Drop jump: contatto (ms)<input name="djc" type="number" value="200"></label><label>CMJ altezza (cm)<input name="cmj" type="number" step="0.1" value="40"></label><label>CMJ tempo al decollo (ms)<input name="ttt" type="number" value="800"></label><label>SJ altezza (cm)<input name="sj" type="number" step="0.1" value="37"></label><label>CMJ picco di forza (N)<input name="cpf" type="number" value="2200"></label><label>IMTP picco di forza (N)<input name="ipf" type="number" value="3200"></label></div><div class="out"></div>
+ <p class="note">RSI = altezza / tempo di contatto; RSImod = altezza CMJ / tempo al decollo ${c('ebben2010')} (negli uomini ≈ 28 % più alto ${c('beckham2019')}). EUR = CMJ / SJ ${c('mcguigan2006')}. DSI = picco CMJ / picco IMTP: gruppo basso 0,55 ± 0,10, alto 0,92 ± 0,11 ${c('mcmahon2017')}; soglia di assegnazione 0,90 ${c('plesa2024')}.</p></article>
+ <article class="calc" id="csd"><h3>Sprint ripetuti: decremento</h3><label>Tempi delle prove (s), separati da spazio<input name="t" value="4.10 4.18 4.25 4.31 4.40 4.45"></label><div class="out"></div>
+ <p class="note">Sdec = (somma dei tempi / (miglior tempo × n) − 1) × 100: la misura di fatica più valida negli sprint ripetuti ${c('glaister2008')}.</p></article>
+ <article class="calc" id="csj"><h3>Special Judo Fitness Test</h3><div class="fgrid"><label>Proiezioni serie A<input name="a" type="number" value="6"></label><label>Serie B<input name="b" type="number" value="11"></label><label>Serie C<input name="c" type="number" value="10"></label><label>FC subito dopo (bpm)<input name="h1" type="number" value="180"></label><label>FC dopo 1 minuto<input name="h2" type="number" value="150"></label></div><div class="out"></div>
+ <p class="note">Protocollo: serie A di 15 s, B e C di 30 s, con 10 s di riposo passivo; l'atleta parte a 3 m da ciascuno dei due compagni e li proietta alternandoli con ippon-seoi-nage; FC subito dopo e dopo 1 minuto ${c('sterk2019')}. Indice = (FC finale + FC a 1 minuto) / proiezioni totali. Classificazione dalla tabella normativa maschile senior ${c('sterk2019')}; per le donne vedi ${c('sterk2014')}.</p></article>
+ </div>`}
+function bindCalc(){
+ const on=(id,fn)=>{const el=$(id);const run=()=>{const v={};el.querySelectorAll('[name]').forEach(i=>v[i.name]=i.tagName==='SELECT'||i.name==='t'?i.value:parseFloat(i.value));el.querySelector('.out').innerHTML=fn(v)};el.addEventListener('input',run);run()};
+ const big=(l,v,s)=>`<div class="big"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+ const ok=(...a)=>a.every(x=>isFinite(x)&&x>0);
+ on('c1rm',v=>{if(!ok(v.w,v.n))return '';const p=T1RM[v.n];let h='';let rm=null;
+  if(p){rm=v.w/(p/100);h+=big('1RM stimato (tabella)',nf(rm,1)+' kg',`${v.n} rip ≈ ${p} % 1RM`)}else h+=`<p class="empty">La tabella riporta 1–12 e 15 ripetizioni.</p>`;
+  if(v.n===5&&v.ex!=='ot'){const r=v.ex==='cp'?1.1307*v.w+0.6999:1.0970*v.w+14.2546;h+=big('1RM dal 5RM (Reynolds)',nf(r,1)+' kg',`errore standard ${v.ex==='cp'?'2,98':'16,16'} kg`);rm=rm||r}
+  if(rm)h+=`<table class="mini"><thead><tr><th>% 1RM</th><th>kg</th><th>rip. (tabella)</th><th>zona</th></tr></thead><tbody>${[100,95,90,85,80,75,70,65,60,50,40,30].map(q=>`<tr><td>${q} %</td><td><b>${nf(rm*q/100,1)}</b></td><td>${repsAt(q)||'—'}</td><td>${q>=80?'forza':q<=70&&q>=30?'potenza':''}</td></tr>`).join('')}</tbody></table>`;return h});
+ on('cfc',v=>{if(!ok(v.age,v.rest))return '';const mx=208-0.7*v.age;return big('FCmax stimata',Math.round(mx)+' bpm')+`<table class="mini"><thead><tr><th>% riserva</th><th>FC bersaglio</th></tr></thead><tbody>${[50,60,70,80,90,95].map(q=>`<tr><td>${q} %</td><td><b>${Math.round(v.rest+q/100*(mx-v.rest))} bpm</b></td></tr>`).join('')}</tbody></table>`});
+ on('cyy',v=>{if(!ok(v.d))return '';const vo=v.d*0.0084+36.4;return big('VO₂max stimato',nf(vo,1)+' ml·kg⁻¹·min⁻¹')+(v.s?`<p class="warn">${v.s==='g'?'Su erba naturale la stima tende a sovrastimare il VO₂max (2370 ± 662 m su erba contro 1441 ± 463 m su sintetico).':'Su erba sintetica la stima tende a sottostimare il VO₂max (1441 ± 463 m su sintetico contro 2370 ± 662 m su erba).'}</p>`:'')});
+ on('cift',v=>{if(!ok(v.v,v.a,v.bw))return '';const vo=28.3-2.15*v.g-0.741*v.a-0.0357*v.bw+0.0586*v.a*v.v+1.03*v.v;const ms=v.v/3.6;const dd=(p,s)=>Math.round(ms*p*s);
+  return big('VO₂max stimato',nf(vo,1)+' ml·kg⁻¹·min⁻¹')+`<table class="mini"><thead><tr><th>Protocollo</th><th>Intensità</th><th>Distanza per ripetizione</th></tr></thead><tbody>
+  <tr><td>2 × 8 × 30 s, recupero 15 s</td><td>88 % VIFT</td><td><b>${dd(.88,30)} m</b></td></tr>
+  <tr><td>Partenza veloce: 4 × 30 s poi 4 × 30 s</td><td>98 % poi 78 %</td><td><b>${dd(.98,30)} m · ${dd(.78,30)} m</b></td></tr>
+  <tr><td>2 × 22 × 10 s</td><td>95 % VIFT</td><td><b>${dd(.95,10)} m</b></td></tr>
+  <tr><td>5 × 3 min</td><td>85 % VIFT</td><td><b>${dd(.85,180)} m</b></td></tr></tbody></table>`});
+ on('cjmp',v=>{let h='';if(ok(v.djh,v.djc))h+=big('RSI',nf(v.djh/100/(v.djc/1000),2)+' m/s','pallavolo, livello nazionale: 2,08 ± 0,53');if(ok(v.cmj,v.ttt))h+=big('RSImod',nf(v.cmj/100/(v.ttt/1000),2)+' m/s');if(ok(v.cmj,v.sj))h+=big('EUR',nf(v.cmj/v.sj,2),'pallavolo, livello nazionale: 1,04 ± 0,11');
+  if(ok(v.cpf,v.ipf)){const d=v.cpf/v.ipf;h+=big('DSI',nf(d,2),d<=0.9?'≤ 0,90: priorità al lavoro balistico':'> 0,90: priorità alla forza massimale')}return h});
+ on('csd',v=>{const t=String(v.t).replace(/,/g,'.').split(/[\s;]+/).map(parseFloat).filter(x=>x>0);if(t.length<2)return '<p class="empty">Inserisci almeno due tempi.</p>';const b=Math.min(...t),s=t.reduce((p,c)=>p+c,0);return big('Decremento (Sdec)',nf((s/(b*t.length)-1)*100,1)+' %',`miglior ${nf(b,2)} s · media ${nf(s/t.length,2)} s · ${t.length} prove`)});
+ on('csj',v=>{const tot=v.a+v.b+v.c;if(!ok(tot,v.h1,v.h2))return '';const ix=(v.h1+v.h2)/tot;const ci=ix<=10.47?'eccellente':ix<=11.68?'buono':ix<=14.22?'regolare':ix<=15.43?'scarso':'oltre la fascia «scarso»';const ct=tot>=30?'eccellente':tot>=28?'buono':tot>=24?'regolare':tot>=22?'scarso':'sotto 22';return big('Indice SJFT',nf(ix,2),'fascia: '+ci)+big('Proiezioni totali',tot,'fascia: '+ct)});
+}
+
+const SQ_MV=[[40,1.19],[45,1.14],[50,1.08],[55,1.02],[60,0.95],[65,0.89],[70,0.82],[75,0.74],[80,0.67],[85,0.59],[90,0.50],[95,0.42],[100,0.32]];// Sánchez-Medina 2017, Tab. 1 (MV)
+const LIFTS={sq:{n:"Squat",vel:"velocità media (MV)",mvt:0.32,ref:"sanchezmedina2017"},bp:{n:"Panca piana",vel:"velocità media propulsiva (MPV)",mvt:0.16,ref:"gonzalezbadillo2010"},dl:{n:"Stacco",vel:"velocità media (MV)",mvt:null,ref:"janicijevic2024"}};
+const WITEMS=[["sonno","Qualità del sonno"],["fatica","Fatica (5 = per niente stanco)"],["dolori","Indolenzimento (5 = nessuno)"],["stress","Stress (5 = nessuno)"],["umore","Umore"]];
+const pctFromV=(lift,v)=>{if(!(v>0))return null;if(lift==='bp')return 110.893-64.187*v;if(lift==='sq'){if(v>1.19||v<0.32)return null;for(let i=0;i<SQ_MV.length-1;i++){const[a,va]=SQ_MV[i],[b,vb]=SQ_MV[i+1];if(v<=va&&v>=vb)return a+(va-v)/(va-vb)*(b-a)}}return null};
+const linreg=pts=>{const n=pts.length;if(n<2)return null;const mx=pts.reduce((s,p)=>s+p[1],0)/n,my=pts.reduce((s,p)=>s+p[0],0)/n;let sxy=0,sxx=0;pts.forEach(([y,x])=>{sxy+=(x-mx)*(y-my);sxx+=(x-mx)**2});if(!sxx)return null;const b=sxy/sxx;return{b,a:my-b*mx}};
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const nums=a=>(a||[]).map(parseFloat).filter(x=>isFinite(x)&&x>0);
+function liftCalc(lift,L,mvt){const pts=(L&&L.pts||[]).map(p=>[parseFloat(p[0]),parseFloat(p[1])]).filter(p=>p[0]>0&&p[1]>0);
+ const g=pts.map(([kg,v])=>{const p=pctFromV(lift,v);return p&&p>0?{kg,v,p,e:kg/(p/100)}:null}).filter(Boolean);
+ const hi=g.filter(x=>x.p>=70);const gen=avg((hi.length?hi:g).map(x=>x.e));
+ const r=linreg(pts);const ind=r&&mvt>0&&r.b<0?r.a+r.b*mvt:null;
+ const v1=parseFloat(L&&L.v1),vn=parseFloat(L&&L.vn);const vl=v1>0&&vn>0?(v1-vn)/v1*100:null;
+ return{pts,g,gen,genLow:g.length&&!hi.length,ind,vl}}
+function metrics(e,a){const m={};const w=e.w||{};const ws=WITEMS.map(([k])=>+w[k]).filter(x=>x>0);if(ws.length===5)m.well=ws.reduce((s,x)=>s+x,0);
+ const c=nums(e.cmj);if(c.length){m.cmj=avg(c);m.cmjBest=Math.max(...c)}
+ const r=(e.dj||[]).map(([h,ct])=>[parseFloat(h),parseFloat(ct)]).filter(([h,ct])=>h>0&&ct>0).map(([h,ct])=>h/100/(ct/1000));if(r.length){m.rsi=avg(r);m.rsiBest=Math.max(...r)}
+ Object.keys(LIFTS).forEach(l=>{const mv=a&&a.mvt&&a.mvt[l];const x=liftCalc(l,e.vbt&&e.vbt[l],mv);if(x.ind)m['rm_'+l]=x.ind;else if(x.gen)m['rm_'+l]=x.gen;m['x_'+l]=x;if(x.vl!=null)m['vl_'+l]=x.vl});
+ ['s10','s20','s30'].forEach(k=>{const t=nums(e.sp&&e.sp[k]);if(t.length)m[k]=Math.min(...t)});
+ const t5=nums(e.cod);if(t5.length){m.c505=Math.min(...t5);if(m.s10)m.codd=m.c505-m.s10}
+ return m}
+const RIND=[["well","Benessere (somma 5–25)","",1,0],["cmj","CMJ medio","cm",1,1],["rsi","RSI medio (drop jump)","m/s",1,2],["rm_sq","1RM del giorno, squat","kg",1,1],["rm_bp","1RM del giorno, panca","kg",1,1],["rm_dl","1RM del giorno, stacco","kg",1,1],["s10","Sprint 10 m","s",-1,2],["s20","Sprint 20 m","s",-1,2],["s30","Sprint 30 m","s",-1,2],["c505","505","s",-1,2],["codd","Deficit di cambio di direzione","s",-1,2]];
+function baseline(a,d,k){const from=addD(d,-28);const v=(a.daily||[]).filter(e=>e.d<d&&e.d>=from).map(e=>metrics(e,a)[k]).filter(x=>x!=null);if(v.length<3)return{n:v.length};const mu=avg(v);const sd=Math.sqrt(v.reduce((s,x)=>s+(x-mu)**2,0)/(v.length-1));return{n:v.length,mu,sd}}
+function spark(a,k,dir){const end=today();const pts=(a.daily||[]).filter(e=>e.d>=addD(end,-41)).map(e=>[e.d,metrics(e,a)[k]]).filter(p=>p[1]!=null).sort((x,y)=>x[0].localeCompare(y[0]));if(pts.length<2)return '';
+ const W=150,H=34;const vs=pts.map(p=>p[1]);const lo=Math.min(...vs),hi=Math.max(...vs);const day=s=>(new Date(s+'T00:00:00Z')-new Date(addD(end,-41)+'T00:00:00Z'))/864e5;
+ const P=pts.map(p=>`${(day(p[0])/41*W).toFixed(1)},${(H-3-(hi>lo?(p[1]-lo)/(hi-lo):.5)*(H-6)).toFixed(1)}`);
+ return `<svg viewBox="0 0 ${W} ${H}" class="spark" role="img" aria-label="Andamento ultimi 42 giorni"><polyline points="${P.join(' ')}"/><circle cx="${P[P.length-1].split(',')[0]}" cy="${P[P.length-1].split(',')[1]}" r="3"/></svg>`}
+let dDraft=null;
+function blankDay(d){return{d,note:'',w:{},cmj:['','',''],dj:[['',''],['',''],['','']],vbt:{sq:{pts:[['',''],['',''],['','']],v1:'',vn:''},bp:{pts:[['',''],['',''],['','']],v1:'',vn:''},dl:{pts:[['',''],['',''],['','']],v1:'',vn:''}},sp:{s10:['',''],s20:['',''],s30:['','']},cod:['','']}}
+function renderDaily(){
+ const box=$('t-day');if(!box)return;const a=getA();
+ if(!a){box.innerHTML=noClient;return}
+ if(!dDraft||dDraft.aid!==a.id){const d=today();const ex=(a.daily||[]).find(e=>e.d===d);dDraft=Object.assign(blankDay(d),ex?JSON.parse(JSON.stringify(ex)):{},{aid:a.id})}
+ const D=dDraft;const ent=(a.daily||[]).slice().sort((x,y)=>y.d.localeCompare(x.d));const last=ent[0];
+ const inp=(path,val,ph,w)=>`<input type="number" step="any" inputmode="decimal" data-p="${path}" value="${esc(val??'')}" placeholder="${ph}"${w?` style="width:${w}px"`:''} aria-label="${ph}">`;
+ const add=(path,lab)=>`<button type="button" class="btn ghost sm" data-addp="${path}">${lab}</button>`;
+ const liftCard=l=>{const L=D.vbt[l];const mv=(a.mvt&&a.mvt[l])||'';return `<article class="calc"><h3>VBT · ${LIFTS[l].n}</h3><p class="note">Per ogni carico: kg e ${LIFTS[l].vel} della ripetizione migliore, alla massima velocità intenzionale. Servono almeno 2 carichi; i più affidabili sono quelli dal 70 al 90 % 1RM.</p>
+  <table class="mini"><thead><tr><th>Carico (kg)</th><th>Velocità (m/s)</th><th>% 1RM stimato</th></tr></thead><tbody>${L.pts.map((p,i)=>`<tr><td>${inp(`vbt.${l}.pts.${i}.0`,p[0],'kg',90)}</td><td>${inp(`vbt.${l}.pts.${i}.1`,p[1],'m/s',90)}</td><td class="v" id="pp-${l}-${i}">—</td></tr>`).join('')}</tbody></table>${add('vbt.'+l+'.pts','+ carico')}
+  <div class="fgrid" style="margin-top:8px"><label>Velocità al 1RM dell'atleta (m/s)<input type="number" step="0.01" data-mvt="${l}" value="${mv}" placeholder="${LIFTS[l].mvt?'riferimento '+String(LIFTS[l].mvt).replace('.',','):'misurala al massimale'}"></label><label>Serie: velocità 1ª ripetizione<input type="number" step="any" data-p="vbt.${l}.v1" value="${esc(L.v1)}"></label><label>Velocità ultima ripetizione<input type="number" step="any" data-p="vbt.${l}.vn" value="${esc(L.vn)}"></label></div>
+  <div class="out" id="out-${l}"></div></article>`};
+ const r=last?readyRows(a,last):'';
+ box.innerHTML=`<p class="status" aria-live="polite"></p>
+ ${last?`<h3 style="margin-top:12px">Readiness del ${last.d.slice(8)}/${last.d.slice(5,7)}/${last.d.slice(0,4)}</h3><p class="lead">Ogni indicatore è confrontato con la linea di base dell'atleta: media ± DS dei suoi valori nei 28 giorni precedenti (servono almeno 3 giornate).</p>${r}`:''}
+ <h3 style="margin-top:22px">Giornata di test</h3>
+ <div class="athbar"><label class="inl">Data <input type="date" id="dDate" value="${D.d}"></label></div>
+ <label class="pick">Test da registrare<select id="dTest" aria-controls="dform">${TESTS.map(([v,l])=>`<option value="${v}"${tSel===v?" selected":""}>${l}</option>`).join("")}</select></label>
+ <div class="kgrid" style="margin-top:12px" id="dform">
+ <article class="calc"><h3>Benessere</h3><p class="note">Da 1 a 5, dove 5 è lo stato migliore. Da compilare al risveglio o prima dell'allenamento.</p><div class="fgrid">${WITEMS.map(([k,l])=>`<label>${l}<select data-p="w.${k}"><option value="">—</option>${[1,2,3,4,5].map(v=>`<option${+D.w[k]===v?' selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div><div class="out" id="out-w"></div></article>
+ <article class="calc"><h3>CMJ</h3><p class="note">Mani sui fianchi; per il monitoraggio conta la media delle prove, più sensibile del salto migliore.</p><div class="trials">${D.cmj.map((x,i)=>inp('cmj.'+i,x,'cm',80)).join('')}${add('cmj','+ prova')}</div><div class="out" id="out-cmj"></div></article>
+ <article class="calc"><h3>Drop jump</h3><p class="note">Stessa altezza del box ogni giorno. Altezza del salto (cm) e tempo di contatto (ms) per ogni prova.</p><table class="mini"><thead><tr><th>Altezza (cm)</th><th>Contatto (ms)</th></tr></thead><tbody>${D.dj.map((p,i)=>`<tr><td>${inp(`dj.${i}.0`,p[0],'cm',90)}</td><td>${inp(`dj.${i}.1`,p[1],'ms',90)}</td></tr>`).join('')}</tbody></table>${add('dj','+ prova')}<div class="out" id="out-dj"></div></article>
+ ${Object.keys(LIFTS).map(liftCard).join('')}
+ <article class="calc"><h3>Sprint</h3><p class="note">Stessa partenza e stessa distanza dietro la prima fotocellula a ogni sessione.</p>${['s10','s20','s30'].map(k=>`<label>${k.slice(1)} m (s)</label><div class="trials">${D.sp[k].map((x,i)=>inp(`sp.${k}.${i}`,x,'s',80)).join('')}${add('sp.'+k,'+')}</div>`).join('')}<div class="out" id="out-sp"></div></article>
+ <article class="calc"><h3>Cambio di direzione (505)</h3><p class="note">Il deficit usa il miglior 10 m della stessa giornata.</p><div class="trials">${D.cod.map((x,i)=>inp('cod.'+i,x,'s',80)).join('')}${add('cod','+ prova')}</div><div class="out" id="out-cod"></div></article>
+ </div>
+ <label style="margin-top:12px">Note (orario, superficie, sensazioni)<input id="dNote" value="${esc(D.note||'')}"></label>
+ <div class="acts"><button class="btn pri" id="dSave">Salva la giornata</button><button class="btn ghost" id="dClear">Svuota</button></div>
+ <div class="method"><h3>Come leggere i numeri</h3><ul>
+ <li>Squat: % 1RM stimato dalla velocità media con la tabella di 80 uomini allenati (1RM a 0,32 ± 0,03 m/s; 70 % a 0,82, 80 % a 0,67, 90 % a 0,50 m/s). <span class="ref">${cite('sanchezmedina2017').replace(/<br>/g,' ')}</span></li>
+ <li>Panca: % 1RM = 110,893 − 64,187 × MPV (errore standard 3,4 % 1RM); stime affidabili con carichi dal 70 al 90 % 1RM, non dal 40 al 60 %. <span class="ref">${cite('marques2025').replace(/<br>/g,' ')}</span> Velocità media al 1RM 0,16 ± 0,04 m/s; il rapporto velocità–%1RM resta stabile anche quando il 1RM sale. <span class="ref">${cite('gonzalezbadillo2010').replace(/<br>/g,' ')}</span></li>
+ <li>Stacco: non c'è una tabella generale verificata per lo stacco classico, quindi serve il profilo individuale con la velocità al 1RM dell'atleta (nello stacco con trap bar la media era 0,25 m/s). La stima è valida sopra l'80 % 1RM. <span class="ref">${cite('janicijevic2024').replace(/<br>/g,' ')} · ${cite('li2026dl').replace(/<br>/g,' ')}</span></li>
+ <li>1RM del giorno: se c'è la velocità al 1RM dell'atleta usiamo la retta carico–velocità individuale, altrimenti la media delle stime dai carichi ≥ 70 % 1RM. Cautela: nello squat la velocità al 1RM variava molto tra giorni (CV 22,5 %) e il 1RM previsto differiva da quello reale; con velocità al 1RM di riferimento gli errori nella panca erano 8–20 %, mentre in atlete allenate l'errore era di 2–4 kg nella panca. <span class="ref">${cite('banyard2017').replace(/<br>/g,' ')} · ${cite('fernandes2021').replace(/<br>/g,' ')} · ${cite('caven2020').replace(/<br>/g,' ')}</span></li>
+ <li>Perdita di velocità nella serie: con il 20 % stessi guadagni di forza nello squat e più CMJ (+9,5 % contro +3,5 %) rispetto al 40 %, con il 40 % di ripetizioni in meno; il 40 % dava più ipertrofia. <span class="ref">${cite('pareja2017').replace(/<br>/g,' ')}</span></li>
+ <li>CMJ: per il monitoraggio la media delle prove è più sensibile del salto migliore a fatica e supercompensazione. Dopo una partita di rugby league CMJ e benessere percepito restano ridotti per almeno 48 ore e tornano alla base in circa 4 giorni. <span class="ref">${cite('claudino2017').replace(/<br>/g,' ')} · ${cite('mclean2010').replace(/<br>/g,' ')}</span></li>
+ <li>Benessere: i questionari brevi hanno bassa affidabilità tra atleti e grande variabilità individuale (cambiamento minimo rilevabile ≈ 1,7 punti sui punteggi compositi): confronta ogni atleta con sé stesso. <span class="ref">${cite('varga2026').replace(/<br>/g,' ')}</span></li>
+ <li>Lo stato «sotto la norma» o «sopra la norma» scatta quando il valore si discosta di almeno 1 DS dalla linea di base: è una scelta di impostazione, non una soglia tratta dagli studi.</li></ul></div>
+ <h3 style="margin-top:22px">Storico del diario</h3>
+ ${ent.length?tbl(['Data',...RIND.map(x=>x[1]+(x[2]?` (${x[2]})`:'')),''],ent.slice(0,60).map(e=>{const m=metrics(e,a);return `<tr><td data-l="Data"><b>${e.d.slice(8)}/${e.d.slice(5,7)}</b></td>${RIND.map(([k,l,u,dir,dd])=>`<td data-l="${l}">${m[k]!=null?nf(m[k],dd):'—'}</td>`).join('')}<td><button class="btn ghost sm" data-ded="${esc(e.id)}">Modifica</button> <button class="btn ghost sm" data-ddel="${esc(e.id)}">Elimina</button></td></tr>`}),'stack hist'):'<p class="empty">Nessuna giornata registrata.</p>'}`;
+ setStatus(STX[store.mode]);
+ const setP=(path,v)=>{const ks=path.split('.');let o=D;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v};
+ box.querySelectorAll('[data-p]').forEach(i=>{const h=()=>{setP(i.dataset.p,i.value);liveDaily(a)};i.oninput=h;i.onchange=h});
+ box.querySelectorAll('[data-mvt]').forEach(i=>i.onchange=()=>{a.mvt=a.mvt||{};const v=parseFloat(i.value);if(v>0)a.mvt[i.dataset.mvt]=v;else delete a.mvt[i.dataset.mvt];persist(a);liveDaily(a)});
+ box.querySelectorAll('[data-addp]').forEach(b=>b.onclick=()=>{const ks=b.dataset.addp.split('.');let o=D;ks.forEach(k=>o=o[k]);o.push(Array.isArray(o[0])?['','']:'');renderDaily();renderTrain()});
+ $('dDate').onchange=e=>{const d=e.target.value;const ex=(a.daily||[]).find(x=>x.d===d);dDraft=Object.assign(blankDay(d),ex?JSON.parse(JSON.stringify(ex)):{},{aid:a.id,d});renderDaily();renderTrain()};
+ $('dNote').oninput=e=>{D.note=e.target.value};
+ $('dClear').onclick=()=>{dDraft=Object.assign(blankDay(D.d),{aid:a.id});renderDaily();renderTrain()};
+ $('dSave').onclick=()=>{const m=metrics(D,a);if(!RIND.some(([k])=>m[k]!=null)){setStatus('Inserisci almeno un dato prima di salvare.');return}
+  a.daily=(a.daily||[]).filter(e=>e.d!==D.d);const e=JSON.parse(JSON.stringify(D));delete e.aid;e.id=e.id||newId();a.daily.push(e);persist(a);dDraft=null;renderDaily();renderTrain();setStatus('Giornata salvata.')};
+ box.querySelectorAll('[data-ded]').forEach(b=>b.onclick=()=>{const e=a.daily.find(x=>x.id===b.dataset.ded);dDraft=Object.assign(blankDay(e.d),JSON.parse(JSON.stringify(e)),{aid:a.id});renderDaily();$('dDate').scrollIntoView?.({block:'center'})});
+ box.querySelectorAll('[data-ddel]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma';return}a.daily=a.daily.filter(x=>x.id!==b.dataset.ddel);persist(a);renderDaily();renderTrain()});
+ liveDaily(a);applyTF();
+}
+function liveDaily(a){const D=dDraft;if(!D)return;const m=metrics(D,a);const set=(id,h)=>{const e=$(id);if(e)e.innerHTML=h};const big=(l,v,s)=>`<div class="big"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+ set('out-w',m.well!=null?big('Punteggio',m.well+' / 25'):'');
+ set('out-cmj',m.cmj!=null?big('Media',nf(m.cmj,1)+' cm','migliore '+nf(m.cmjBest,1)+' cm'):'');
+ set('out-dj',m.rsi!=null?big('RSI medio',nf(m.rsi,2)+' m/s','migliore '+nf(m.rsiBest,2)):'');
+ Object.keys(LIFTS).forEach(l=>{const x=m['x_'+l];(D.vbt[l].pts||[]).forEach((p,i)=>{const v=parseFloat(p[1]);const pc=pctFromV(l,v);const c=$(`pp-${l}-${i}`);if(c)c.textContent=pc?nf(pc,0)+' %':'—'});
+  let h='';if(x.ind)h+=big('1RM del giorno (profilo individuale)',nf(x.ind,1)+' kg');if(x.gen)h+=big('1RM del giorno (equazione generale)',nf(x.gen,1)+' kg',x.genLow?'solo carichi sotto il 70 % 1RM: stima poco affidabile':'');
+  if(l==='dl'&&!x.ind&&x.pts.length>=2)h+=`<p class="warn">Per lo stacco inserisci la velocità al 1RM dell'atleta.</p>`;
+  if(x.vl!=null)h+=big('Perdita di velocità nella serie',nf(x.vl,1)+' %');const b=baseline(a,D.d,'rm_'+l);if(m['rm_'+l]&&b.mu)h+=`<p class="note">Rispetto alla linea di base (${nf(b.mu,1)} kg): ${(m['rm_'+l]-b.mu)/b.mu*100>=0?'+':''}${nf((m['rm_'+l]-b.mu)/b.mu*100,1)} %</p>`;set('out-'+l,h)});
+ set('out-sp',['s10','s20','s30'].filter(k=>m[k]!=null).map(k=>big(k.slice(1)+' m migliore',nf(m[k],2)+' s')).join(''));
+ set('out-cod',m.c505!=null?big('505 migliore',nf(m.c505,2)+' s',m.codd!=null?'deficit '+nf(m.codd,2)+' s':'inserisci anche lo sprint 10 m per il deficit'):'')}
+function readyRows(a,e){const m=metrics(e,a);const rows=RIND.filter(([k])=>m[k]!=null).map(([k,l,u,dir,dd])=>{const b=baseline(a,e.d,k);let st='linea di base in costruzione',ch='—',cls='';
+  if(b.mu!=null){const d=(m[k]-b.mu)/b.mu*100;ch=(d>=0?'+':'')+nf(d,1)+' %';const z=b.sd>0?(m[k]-b.mu)/b.sd*dir:0;st=z<=-1?'sotto la norma':z>=1?'sopra la norma':'nella norma';cls=z<=-1?' lo':z>=1?' hi':' ok'}
+  return `<tr><td data-l="Indicatore"><b>${l}</b></td><td class="v" data-l="Oggi">${nf(m[k],dd)} ${u}</td><td data-l="Linea di base">${b.mu!=null?`${nf(b.mu,dd)} ± ${nf(b.sd,dd)} (${b.n} giorni)`:`${b.n} giorni`}</td><td class="v" data-l="Variazione">${ch}</td><td data-l="Stato"><span class="st${cls}">${st}</span></td><td data-l="Ultimi 42 giorni">${spark(a,k,dir)}</td></tr>`});
+ return tbl(['Indicatore','Oggi','Linea di base','Variazione','Stato','Ultimi 42 giorni'],rows,'stack rdy')}
+
+// ---- Diario degli allenamenti (collegato a readiness e carico) ----
+const TTYPES=["Forza","Potenza","Velocità / sprint","Resistenza","Tecnica / specifico","Gara","Recupero","Altro"];
+const EXLIST=["Squat","Panca piana","Stacco","Power clean","Strappo","Slancio","Trazioni","Military press","Rematore","Hip thrust","Affondi","Salti / pliometria","Sprint","Cambi di direzione","Lanci palla medica","Core"];
+const liftOf=n=>/squat/i.test(n)?'sq':/panca|bench/i.test(n)?'bp':/stacco|deadlift/i.test(n)?'dl':null;
+function rSummary(a,d){const e=(a.daily||[]).find(x=>x.d===d);if(!e)return null;const m=metrics(e,a);
+ return RIND.filter(([k])=>m[k]!=null).map(([k,l,u,dir,dd])=>{const b=baseline(a,d,k);const z=b.mu!=null&&b.sd>0?(m[k]-b.mu)/b.sd*dir:null;return{k,l,u,dd,v:m[k],b,z,st:z==null?'base':z<=-1?'lo':z>=1?'hi':'ok'}})}
+function rmNear(a,d,l){const e=(a.daily||[]).filter(x=>x.d<=d&&x.d>=addD(d,-7)).sort((x,y)=>y.d.localeCompare(x.d));for(const x of e){const v=metrics(x,a)['rm_'+l];if(v)return{v,d:x.d}}return null}
+// Esercizio = {n:nome, s:[[ripetizioni, kg, RPE/note], ...]} una riga per serie; le righe vecchie [nome, serie, rip, kg, note] si convertono.
+const blankSet=()=>['','',''];
+const normEx=r=>{if(r&&!Array.isArray(r))return{n:r.n||'',s:(r.s&&r.s.length?r.s:[blankSet()]).map(x=>[x[0]??'',x[1]??'',x[2]??''])};const k=Math.min(20,Math.max(1,parseInt(r&&r[1])||1));return{n:(r&&r[0])||'',s:Array.from({length:k},()=>[(r&&r[2])||'',(r&&r[3])||'',(r&&r[4])||''])}};
+const setsOf=s=>(s.ex||[]).map(normEx);
+const tonn=s=>setsOf(s).reduce((t,e)=>t+e.s.reduce((u,[re,kg])=>{re=parseFloat(re);kg=parseFloat(String(kg).replace(',','.'));return u+(re>0&&kg>0?re*kg:0)},0),0);
+const exTxt=e=>{const g=[];e.s.filter(x=>x[0]!==''||x[1]!=='').forEach(([re,kg,no])=>{const l=g[g.length-1];if(l&&l.re===re&&l.kg===kg&&l.no===no)l.n++;else g.push({n:1,re,kg,no})});
+ return `<b>${esc(e.n)}</b>${g.length?': '+g.map(x=>`${x.n>1?x.n+'×':''}${esc(x.re||'—')}${x.kg!==''?` @ ${esc(x.kg)} kg`:''}${x.no?` (${esc(x.no)})`:''}`).join(', '):''}`};
+const blankTr=d=>({d,ty:TTYPES[0],m:'',r:'',ex:[{n:'',s:[blankSet(),blankSet(),blankSet()]}],note:''});
+let tDraft=null;
+function renderTrain(){
+ const box=$('t-tr');if(!box)return;const a=getA();
+ if(!a){box.innerHTML=noClient;return}
+ if(!tDraft||tDraft.aid!==a.id)tDraft=Object.assign(blankTr(today()),{aid:a.id});
+ const D=tDraft;const tr=(a.train||[]).slice().sort((x,y)=>y.d.localeCompare(x.d)||String(y.id).localeCompare(String(x.id)));
+ const rs=rSummary(a,D.d);const k=wk(a,D.d);
+ const chip=r=>`<span class="st ${r.st==='base'?'ok':r.st}">${r.l}: ${nf(r.v,r.dd)}${r.u?' '+r.u:''} · ${r.st==='lo'?'sotto la norma':r.st==='hi'?'sopra la norma':r.st==='ok'?'nella norma':'linea di base in costruzione'}</span>`;
+ D.ex=D.ex.map(normEx);
+ const exCard=(e,i)=>`<article class="exc"><div class="exh"><input type="text" list="exl" data-en="${i}" value="${esc(e.n)}" placeholder="Esercizio ${i+1}" aria-label="Nome esercizio ${i+1}"><button type="button" class="btn ghost sm" data-exdel="${i}" aria-label="Togli esercizio ${i+1}">Togli</button></div>
+  <table class="sets"><thead><tr><th>Serie</th><th>Rip.</th><th>kg</th><th>RPE / note</th></tr></thead><tbody>${e.s.map((x,j)=>`<tr><td class="sn">${j+1}</td><td><input type="number" min="0" step="1" inputmode="numeric" data-s="${i}.${j}.0" value="${esc(x[0])}" aria-label="Esercizio ${i+1}, serie ${j+1}, ripetizioni"></td><td><input type="number" min="0" step="any" inputmode="decimal" data-s="${i}.${j}.1" value="${esc(x[1])}" aria-label="Esercizio ${i+1}, serie ${j+1}, kg"></td><td><input type="text" data-s="${i}.${j}.2" value="${esc(x[2])}" placeholder="es. RPE 8" aria-label="Esercizio ${i+1}, serie ${j+1}, RPE o note"></td></tr><tr class="pr"><td></td><td colspan="3" id="tp-${i}-${j}"></td></tr>`).join('')}</tbody></table>
+  <div class="acts" style="margin-top:6px"><button type="button" class="btn sm" data-sadd="${i}">+ serie</button>${e.s.length>1?`<button type="button" class="btn ghost sm" data-sdel="${i}">− ultima serie</button>`:''}</div></article>`;
+ const days=[];for(let i=0;i<14;i++){const d=addD(today(),-i);const ss=tr.filter(s=>s.d===d);const r=rSummary(a,d);if(ss.length||r)days.push({d,ss,r})}
+ box.innerHTML=`<p class="status" aria-live="polite"></p>
+ <p class="lead" style="margin-top:10px">Ogni seduta salvata qui entra anche nel monitoraggio del carico (sRPE, ACWR, monotonia) della sezione «Carico»; la readiness viene dai test della sezione «Readiness» nella stessa data.</p>
+ <h3>${D.id?'Modifica seduta':'Nuova seduta'}</h3>
+ <div class="fgrid" id="tform"><label>Data<input type="date" id="tDate" value="${D.d}"></label><label>Tipo<select data-t="ty">${TTYPES.map(t=>`<option${D.ty===t?' selected':''}>${t}</option>`).join('')}</select></label><label>Durata (min)<input type="number" min="1" max="600" data-t="m" value="${esc(D.m)}"></label><label>RPE della seduta (0–10, CR-10)<input type="number" min="0" max="10" step="0.5" data-t="r" value="${esc(D.r)}"></label></div>
+ <datalist id="exl">${EXLIST.map(x=>`<option value="${x}">`).join('')}</datalist>
+ <div class="exl" style="margin-top:14px">${D.ex.map(exCard).join('')}</div>
+ <button type="button" class="btn" id="tAdd" style="margin-top:10px">+ esercizio</button>
+ <p class="note">«+ serie» copia ripetizioni e kg della serie precedente: cambi solo quello che serve.</p>
+ <label class="blk" style="margin-top:12px;display:block">Note (sensazioni, tecnica, dolori)<input id="tNote" value="${esc(D.note)}"></label>
+ <div class="out" id="tOut" style="margin-top:10px"></div>
+ <div class="acts"><button class="btn pri" id="tSave">${D.id?'Salva modifiche':'Salva seduta'}</button><button class="btn" id="tClear">Svuota</button></div>
+ <div class="kgrid" style="margin-top:22px">
+ <article class="calc"><h3>Readiness del ${D.d.slice(8)}/${D.d.slice(5,7)}</h3>${rs&&rs.length?`<div class="chips">${rs.map(chip).join('')}</div><p class="note">Stato rispetto alla linea di base dell'atleta (media ± DS dei 28 giorni precedenti, soglia 1 DS: scelta di impostazione).</p>`:`<p class="note">Nessun test di readiness in questa data: registralo in «Readiness».</p>`}</article>
+ <article class="calc"><h3>Carico fino al ${D.d.slice(8)}/${D.d.slice(5,7)}</h3><div class="kpis"><div><span>Carico 7 giorni</span><b>${Math.round(k.sum)} UA</b></div><div><span>ACWR (7:28)</span><b>${k.acwr!=null?nf(k.acwr,2):'—'}</b><small>${k.acwr!=null?zone(k.acwr):'servono 4 settimane di dati'}</small></div><div><span>Monotonia</span><b>${k.mono!=null?nf(k.mono,2):'—'}</b></div></div></article></div>
+ <div class="method" style="margin-top:18px"><h3>Come si calcola</h3><ul>
+ <li>Carico della seduta = RPE × minuti (sRPE), chiesto circa 30 minuti dopo la fine. <span class="ref">${cite('foster2001').replace(/<br>/g,' ')}</span></li>
+ <li>Tonnellaggio = somma di ripetizioni × kg di ogni serie.</li>
+ <li>% 1RM del giorno: per squat, panca e stacco usa l'1RM stimato dalla velocità nel «Readiness» della stessa data o dei 7 giorni prima. <span class="ref">${cite('sanchezmedina2017').replace(/<br>/g,' ')} · ${cite('gonzalezbadillo2010').replace(/<br>/g,' ')}</span></li></ul></div>
+ <h3 style="margin-top:22px">Ultimi 14 giorni</h3>
+ ${days.length?tbl(['Data','Sedute','sRPE (UA)','Tonnellaggio (kg)','Readiness'],days.map(x=>{const ua=x.ss.reduce((t,s)=>t+(+s.m||0)*(+s.r||0),0);const to=x.ss.reduce((t,s)=>t+tonn(s),0);const lo=x.r?x.r.filter(r=>r.st==='lo').map(r=>r.l):[];
+  return `<tr><td data-l="Data"><b>${x.d.slice(8)}/${x.d.slice(5,7)}</b></td><td data-l="Sedute">${x.ss.map(s=>`${esc(s.ty)} · ${s.m} min · RPE ${nf(s.r,dec(s.r))}`).join('<br>')||'—'}</td><td class="v" data-l="sRPE">${x.ss.length?Math.round(ua):'—'}</td><td data-l="Tonnellaggio">${to?Math.round(to):'—'}</td><td data-l="Readiness">${x.r?(lo.length?`<span class="st lo">sotto la norma: ${lo.join(', ')}</span>`:x.r.some(r=>r.st!=='base')?'<span class="st ok">nessun indicatore sotto la norma</span>':'linea di base in costruzione'):'—'}</td></tr>`})):'<p class="empty">Nessuna seduta o test negli ultimi 14 giorni.</p>'}
+ <h3 style="margin-top:22px">Sedute registrate</h3>
+ ${tr.length?tbl(['Data','Tipo','Min','RPE','sRPE (UA)','Esercizi',''],tr.slice(0,60).map(s=>`<tr><td data-l="Data"><b>${s.d.slice(8)}/${s.d.slice(5,7)}/${s.d.slice(0,4)}</b></td><td data-l="Tipo">${esc(s.ty)}</td><td data-l="Min">${s.m}</td><td data-l="RPE">${nf(s.r,dec(s.r))}</td><td class="v" data-l="sRPE">${Math.round(s.m*s.r)}</td><td data-l="Esercizi">${setsOf(s).filter(e=>e.n).map(exTxt).join('<br>')||'—'}${s.note?`<br><i>${esc(s.note)}</i>`:''}</td><td><button class="btn ghost sm" data-ted="${esc(s.id)}">Modifica</button> <button class="btn ghost sm" data-tdel="${esc(s.id)}">Elimina</button></td></tr>`),'stack hist'):'<p class="empty">Nessuna seduta registrata.</p>'}`;
+ setStatus(STX[store.mode]);
+ const live=()=>{const ua=(+D.m||0)*(+D.r||0);const to=tonn(D);$('tOut').innerHTML=`<div class="kpis"><div><span>sRPE seduta</span><b>${D.m&&D.r!==''?Math.round(ua)+' UA':'—'}</b></div><div><span>Tonnellaggio</span><b>${to?Math.round(to)+' kg':'—'}</b></div></div>`;
+  D.ex.forEach((e,i)=>{const l=liftOf(e.n||'');const rm=l?rmNear(a,D.d,l):null;e.s.forEach((x,j)=>{const c=$(`tp-${i}-${j}`);if(!c)return;const kg=parseFloat(x[1]);const t=rm&&kg>0?`${nf(kg/rm.v*100,0)} % dell'1RM del giorno (${nf(rm.v,1)} kg, ${rm.d.slice(8)}/${rm.d.slice(5,7)})`:'';c.textContent=t;c.parentNode.hidden=!t})})};
+ box.querySelectorAll('[data-t]').forEach(i=>{const h=()=>{D[i.dataset.t]=i.value;live()};i.oninput=h;i.onchange=h});
+ box.querySelectorAll('[data-en]').forEach(i=>{const h=()=>{D.ex[+i.dataset.en].n=i.value;live()};i.oninput=h;i.onchange=h});
+ box.querySelectorAll('[data-s]').forEach(i=>{const h=()=>{const[e,j,c]=i.dataset.s.split('.').map(Number);D.ex[e].s[j][c]=i.value;live()};i.oninput=h;i.onchange=h});
+ const focus=sel=>{const el=box.querySelector(sel);if(el){el.focus();el.scrollIntoView?.({block:'center'})}};
+ box.querySelectorAll('[data-sadd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sadd;const s=D.ex[i].s;const l=s[s.length-1]||blankSet();s.push([l[0],l[1],'']);renderTrain();focus(`[data-s="${i}.${s.length-1}.1"]`)});
+ box.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sdel;if(D.ex[i].s.length>1)D.ex[i].s.pop();renderTrain();focus(`[data-sadd="${i}"]`)});
+ box.querySelectorAll('[data-exdel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.exdel;const e=D.ex[i];const full=e.n||e.s.some(x=>x.some(v=>String(v).trim()));if(full&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma';return}D.ex.splice(i,1);if(!D.ex.length)D.ex.push({n:'',s:[blankSet()]});renderTrain()});
+ $('tAdd').onclick=()=>{D.ex.push({n:'',s:[blankSet(),blankSet(),blankSet()]});renderTrain();focus(`[data-en="${D.ex.length-1}"]`)};
+ $('tNote').oninput=e=>{D.note=e.target.value};
+ $('tDate').onchange=e=>{D.d=e.target.value||today();renderTrain()};
+ $('tClear').onclick=()=>{tDraft=Object.assign(blankTr(D.d),{aid:a.id});renderTrain()};
+ $('tSave').onclick=()=>{const m=+D.m,r=parseFloat(D.r);if(!(m>0)||!(r>=0&&r<=10)||D.r===''){setStatus('Inserisci durata (minuti) e RPE della seduta (0–10) prima di salvare.');return}
+  const s={id:D.id||newId(),d:D.d,ty:D.ty,m,r,ex:D.ex.map(e=>({n:e.n.trim(),s:e.s.filter(x=>x.some(v=>String(v).trim()!==''))})).filter(e=>e.n||e.s.length).map(e=>({n:e.n,s:e.s.length?e.s:[blankSet()]})),note:D.note};
+  a.train=(a.train||[]).filter(x=>x.id!==s.id);a.train.push(s);
+  a.load=(a.load||[]).filter(x=>x.t!=='tr-'+s.id);a.load.push({d:s.d,m:s.m,r:s.r,t:'tr-'+s.id});
+  persist(a);tDraft=Object.assign(blankTr(s.d),{aid:a.id});renderTrain();renderLoad();setStatus('Seduta salvata: aggiunta anche al carico.')};
+ box.querySelectorAll('[data-ted]').forEach(b=>b.onclick=()=>{const s=a.train.find(x=>x.id===b.dataset.ted);const ex=setsOf(s);if(!ex.length)ex.push({n:'',s:[blankSet()]});tDraft=Object.assign(blankTr(s.d),JSON.parse(JSON.stringify(s)),{ex,aid:a.id});renderTrain();$('tDate').scrollIntoView?.({block:'center'})});
+ box.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma';return}const id=b.dataset.tdel;a.train=a.train.filter(x=>x.id!==id);a.load=(a.load||[]).filter(x=>x.t!=='tr-'+id);persist(a);renderTrain();renderLoad()});
+ live();
+}
+
+
+// ---- Clienti, backup, installazione ----
+let editNew=false;
+function renderCli(){
+ const box=$('t-cli');const a=getA();
+ const lst=store.list.map(x=>{const n=(x.train||[]).length,last=(x.train||[]).map(s=>s.d).sort().pop();return `<button class="cli" data-id="${esc(x.id)}" aria-pressed="${x.id===selA}">${esc(x.name||'Senza nome')}<small>${esc(SPORTS[x.sp]||x.spt||'')}${n?` · ${n} sedute · ultima ${last.slice(8)}/${last.slice(5,7)}`:''}</small></button>`}).join('');
+ const sp=a?a.sp:'';
+ box.innerHTML=`<div class="athbar"><p class="status" aria-live="polite"></p><button class="btn pri" id="cNew">Nuovo cliente</button></div>
+ ${store.miss&&store.miss.length?`<p class="warn">Su questo dispositivo ci sono ${store.miss.length} clienti non ancora nel tuo spazio privato. <button class="btn sm" id="cImpLocal">Importali</button></p>`:''}
+ ${store.list.length?`<div class="clist">${lst}</div>`:`<p class="empty">Nessun cliente ancora. Crea il primo (anche te stesso), oppure importa il backup dell'atlante qui sotto.</p>`}
+ ${a?`<form id="cform" class="calc" autocomplete="off"><h3>Scheda di ${esc(a.name||'cliente')}</h3><div class="fgrid">
+ <label>Nome<input id="cName" name="name" value="${esc(a.name||'')}" required></label>
+ <label>Sport<select id="cSp" name="sp"><option value="">Altro / fitness</option>${Object.entries(SPORTS).map(([k,n])=>`<option value="${k}"${sp===k?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Sesso<select id="cSx" name="sx"><option value="M"${a.sx==='M'?' selected':''}>Uomo</option><option value="F"${a.sx==='F'?' selected':''}>Donna</option></select></label>
+ <label>Età (anni)<input id="cAge" name="age" type="number" min="8" max="90" inputmode="numeric" value="${a.age||''}"></label>
+ <label>Livello<select id="cLv" name="lv">${Object.entries(LVL).map(([k,v])=>`<option value="${k}"${a.lv===k?' selected':''}>${v}</option>`).join('')}</select></label>
+ <label>Massa (kg)<input id="cBw" name="bw" type="number" step="0.1" inputmode="decimal" value="${a.bw||''}"></label></div>
+ <label style="margin-top:10px">Obiettivi e note<input id="cNote" name="note" value="${esc(a.note||'')}"></label>
+ <div class="acts"><button class="btn pri" type="submit">Salva scheda</button><button class="btn ghost" type="button" id="cDel">Elimina cliente</button></div></form>`:''}
+ <div class="sec"><h3>Backup e trasferimento</h3><p class="lead">Il backup contiene tutti i clienti con sedute, readiness e carico. Serve per spostare i dati su un altro dispositivo o per importare gli atleti già registrati nell'atlante.</p>
+ <div class="acts"><button class="btn" id="bCopy">Copia backup</button><button class="btn" id="bSave">Salva file di backup</button><label class="btn ghost" style="flex-direction:row">Importa da file<input type="file" id="bFile" accept=".json,application/json,text/plain" hidden></label></div>
+ <label style="margin-top:12px">Oppure incolla qui un backup (anche quello copiato dall'atlante)<textarea id="bTxt" placeholder='[{"id":"a…","name":"…"}]'></textarea></label>
+ <div class="acts"><button class="btn pri" id="bImp">Importa backup incollato</button></div><p class="note" id="bMsg" aria-live="polite"></p></div>
+ <div class="sec"><h3>Installa sul telefono</h3><ul class="steps">
+ <li><b>iPhone (Safari):</b> apri questa pagina, tocca Condividi e poi «Aggiungi alla schermata Home».</li>
+ <li><b>Android (Chrome):</b> apri il menu ⋮ e scegli «Aggiungi a schermata Home» o «Installa app».</li>
+ <li>L'icona apre l'app a tutto schermo. ${store.mode==='db'?'I dati restano nel tuo spazio privato su Claude e li ritrovi su ogni dispositivo.':'I dati restano solo su questo telefono e funziona anche senza connessione: salva un backup ogni tanto (qui sopra) e usalo per passare a un altro telefono.'}</li></ul></div>
+ <div class="sec"><h3>Fonti</h3><p class="lead">Le formule, le tabelle e le soglie dell'app vengono da questi studi (gli stessi dell'atlante).</p><ol class="bib">${order.map(k=>{const r=R[k];return `<li>${esc(r[0])} (${r[1]}). ${esc(r[2])}. <i>${esc(r[3])}</i>. ${r[4]?`<a href="https://pubmed.ncbi.nlm.nih.gov/${r[4]}/" target="_blank" rel="noopener">PubMed ${r[4]}</a>`:''}${r[5]?`${r[4]?' · ':''}<a href="https://doi.org/${esc(r[5])}" target="_blank" rel="noopener">DOI</a>`:''}</li>`}).join('')}</ol></div>`;
+ box.querySelectorAll('.cli').forEach(b=>b.onclick=()=>selectA(b.dataset.id));
+ $('cNew').onclick=()=>{const n={id:newId(),name:'Nuovo cliente',sp:'',sx:'M',age:null,lv:'A',ro:'',res:{},load:[],train:[],daily:[]};store.list.push(n);persist(n);selectA(n.id);const i=$('cName');if(i){i.focus();i.select()}};
+ if($('cImpLocal'))$('cImpLocal').onclick=()=>{store.miss.forEach(x=>{store.list.push(x);persist(x)});store.miss=[];refreshAll()};
+ if(a){const f=$('cform');f.onsubmit=e=>{e.preventDefault();a.name=$('cName').value.trim()||'Senza nome';a.sp=$('cSp').value;a.sx=$('cSx').value;a.age=$('cAge').value?+$('cAge').value:null;a.lv=$('cLv').value;a.bw=$('cBw').value?+$('cBw').value:null;a.note=$('cNote').value;persist(a);refreshAll();toast('Scheda salvata')};
+  $('cDel').onclick=()=>{const b=$('cDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma: elimina '+(a.name||'cliente')+' e tutti i suoi dati';return}removeA(a.id);selA=null;refreshAll()}}
+ const dump=()=>JSON.stringify(store.list.map(clean));
+ const msg=t=>{$('bMsg').textContent=t};
+ $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(dump());msg('Backup copiato: incollalo nell\'altro dispositivo o in una nota.')}catch(e){$('bTxt').value=dump();$('bTxt').select();msg('Copia automatica non disponibile: il backup è nel riquadro, selezionato. Copialo a mano.')}};
+ $('bSave').onclick=async()=>{const name='backup-diario-'+today()+'.json';const bytes=new TextEncoder().encode(dump());
+  try{const c=window.claude;const dl=c&&c.use?await c.use('downloads'):null;if(dl){await dl.save({filename:name,data:bytes});msg('Backup salvato.');return}
+   const u=URL.createObjectURL(new Blob([bytes],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg('Backup salvato.')}
+  catch(e){msg(e&&e.code==='declined'?'Salvataggio annullato.':'Download non disponibile qui: usa «Copia backup».')}};
+ const imp=txt=>{let arr;try{arr=JSON.parse(txt)}catch(e){msg('Il testo incollato non è un backup valido.');return}
+  if(!Array.isArray(arr))arr=arr&&Array.isArray(arr.list)?arr.list:[arr];
+  arr=arr.filter(x=>x&&typeof x==='object'&&typeof x.id==='string'&&/^[A-Za-z0-9_-]{1,60}$/.test(x.id));
+  if(!arr.length){msg('Nessun cliente trovato nel backup.');return}
+  let nw=0,up=0;arr.forEach(x=>{const o=clean(x);const i=store.list.findIndex(y=>y.id===o.id);if(i>=0){store.list[i]=o;up++}else{store.list.push(o);nw++}persist(o)});
+  msg(`Importati ${nw} clienti nuovi${up?` e aggiornati ${up} già presenti`:''}.`);$('bTxt').value='';refreshAll()};
+ $('bImp').onclick=()=>imp($('bTxt').value);
+ $('bFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(imp)};
+}
+
+// ---- Navigazione ----
+const VIEWS=['readiness','seduta','carico','calcoli','clienti'];
+function show(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:(store.list.length?'readiness':'clienti');
+ VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});
+ document.querySelectorAll('nav.bar a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
+addEventListener('hashchange',show);
+
+{const txt=document.body.innerHTML+[calcHTML,renderDaily,renderTrain,renderLoad].map(String).join(' ');order=Object.keys(R).filter(k=>new RegExp("'[^']*\\b"+k+"\\b[^']*'").test(txt)).sort((a,b)=>R[a][0].localeCompare(R[b][0],'it')||R[a][1]-R[b][1]);order.forEach((k,i)=>num[k]=i+1);}
+$('t-calc').innerHTML=calcHTML();bindCalc();applyCF();
+const hot=window.claude&&window.claude.hot;
+const boot=d=>{d=d||{};if(d.sel)selA=d.sel;if(d.dDraft)dDraft=d.dDraft;if(d.tDraft)tDraft=d.tDraft;initStore();show()};
+if(hot&&hot.ready)hot.ready(boot);else boot({});
+if(hot&&hot.snapshot)hot.snapshot(()=>({sel:selA,dDraft,tDraft}));
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
