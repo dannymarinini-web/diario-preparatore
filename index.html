@@ -86,7 +86,8 @@ details.method summary{cursor:pointer;font:700 20px "Barlow Condensed",sans-seri
 .cli small{font-weight:400;color:var(--mute);font-size:13px}
 .cli[aria-pressed=true]{border:2px solid var(--ink);box-shadow:inset 6px 0 0 var(--sig)}
 .pick{max-width:420px;margin-top:6px}.pick select{font-weight:700;font-size:17px;border:2px solid var(--ink)}
-.exc{background:var(--pan);border-radius:8px;padding:10px 12px;margin-bottom:10px;border-left:6px solid var(--red)}
+.exc{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px;border-left:6px solid var(--red)}
+table.sets tr.g1 td{background:light-dark(#efeeeb,#23231f)}table.sets tr.g1 input{background:light-dark(#e2e1dc,#2e2e2a)}table.sets tr.g0 td{background:var(--bg)}
 .exh{display:flex;gap:8px;align-items:center}.exh input{font-weight:700;font-size:17px}
 table.sets{margin-top:6px;font-size:14px}table.sets th{font-size:13px;padding:4px 4px;border-bottom-width:1px}table.sets td{border:0;padding:3px 4px;vertical-align:middle}
 table.sets th:first-child,table.sets td.sn{width:2.6em;text-align:center;font:700 18px "Barlow Condensed",sans-serif}
@@ -148,6 +149,10 @@ nav.bar a{transition:opacity .2s,color .2s}
 details[open]>:not(summary){animation:vin .25s ease-out}
 .prof{transition:background-color .2s}.prof:active{background:rgba(255,255,255,.15)}
 
+.vsel{display:block;margin:4px 0 6px;font-weight:700}.vsel select{font-weight:700;font-size:17px;min-height:50px;margin-top:4px}
+.bigk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 10px;text-align:center}.bigk>div{background:var(--pan);border-radius:14px;padding:18px 10px}.bigk span{display:block;font-size:14px;font-weight:600;color:var(--mute)}.bigk b{display:block;font:700 52px/1.05 "Barlow Condensed",sans-serif;margin-top:6px}.bigk b small{font-size:22px;color:inherit;display:inline}.bigk>div>small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.smk{display:flex;justify-content:center;gap:28px;text-align:center;margin-bottom:8px}.smk span{display:block;font-size:13px;color:var(--mute);font-weight:600}.smk b{font:700 24px "Barlow Condensed",sans-serif}
+details.drop{border:1px solid var(--line);border-radius:12px;margin-top:12px;padding:0 14px}details.drop>summary{list-style:none;cursor:pointer;font:700 20px "Barlow Condensed",sans-serif;min-height:52px;display:flex;align-items:center}details.drop>summary::-webkit-details-marker{display:none}details.drop>summary::after{content:"＋";margin-left:auto;font-size:22px}details.drop[open]>summary::after{content:"－"}details.drop[open]{padding-bottom:14px}
 .chartbox{position:relative;background:var(--pan);border-radius:12px;padding:14px 14px 50px}.ctit{font-size:20px;margin-bottom:6px}
 .wchart{display:block;width:100%;height:auto}.wchart .wb rect{fill:var(--ink)}.wchart .wb.lo rect{fill:light-dark(#c0141b,#ff6b6b)}.wchart .wb.na rect{fill:var(--mute);opacity:.55}
 .wchart .wv{font-family:"Barlow Condensed",sans-serif;font-weight:700;fill:var(--ink)}.wchart .wl{fill:var(--mute)}.wchart .wa{font-weight:700;fill:var(--ink)}.wchart .wa.lo{fill:light-dark(#c0141b,#ff6b6b)}.wchart .wa.na{fill:var(--mute)}.wax{stroke:var(--line);stroke-width:2}
@@ -372,7 +377,7 @@ function loadChart(a){const end=today(),days=daily(a,end,42);const mx=Math.max(1
  <path d="${path}" class="acl"/>
  ${[0,14,28,41].map(i=>`<text x="${L+w*i+w/2}" y="${H-12}" text-anchor="middle" class="ax">${days[i].d.slice(8)}/${days[i].d.slice(5,7)}</text>`).join('')}
  <text x="${L}" y="${H-0}" class="ax">Barre: carico giornaliero (UA, sinistra) · linea: ACWR (destra) · fascia: 0,8–1,3 · tratteggio: 1,5</text></svg>`}
-function renderLoad(){
+function renderLoad_atlante(){
  const box=$('t-car');if(!box)return;const a=getA();
  if(!a){box.innerHTML=noClient;return}
  const end=today(),k=wk(a,end);const ss=(a.load||[]).slice().sort((x,y)=>y.d.localeCompare(x.d));
@@ -573,13 +578,11 @@ function renderTrain(){
  if(!a){box.innerHTML=noClient;return}
  if(!tDraft||tDraft.aid!==a.id)tDraft=Object.assign(blankTr(today()),{aid:a.id});
  const D=tDraft;const tr=(a.train||[]).slice().sort((x,y)=>y.d.localeCompare(x.d)||String(y.id).localeCompare(String(x.id)));
- const rs=rSummary(a,D.d);const k=wk(a,D.d);
- const chip=r=>`<span class="st ${r.st}">${r.l}: ${nf(r.v,r.dd)}${r.u?' '+r.u:''} · ${r.st==='lo'?'sotto la norma':r.st==='hi'?'sopra la norma':r.st==='ok'?'nella norma':'linea di base in costruzione'}</span>`;
  D.ex=D.ex.map(normEx);
  const exCard=(e,i)=>`<article class="exc"><div class="exh"><input type="text" list="exl" data-en="${i}" value="${esc(e.n)}" placeholder="Esercizio ${i+1}" aria-label="Nome esercizio ${i+1}"><button type="button" class="btn sm vbtb" data-vbt="${i}" aria-pressed="${!!e.v}" aria-label="Registra la velocità (VBT) per l'esercizio ${i+1}">VBT</button><button type="button" class="btn ghost sm" data-exdel="${i}" aria-label="Togli esercizio ${i+1}">Togli</button></div>
-  <table class="sets"><thead><tr><th>Serie</th><th>Rip.</th><th>kg</th><th>RPE / note</th></tr></thead><tbody>${e.s.map((x,j)=>`<tr><td class="sn">${j+1}</td><td><input type="number" min="0" step="1" inputmode="numeric" data-s="${i}.${j}.0" value="${esc(x[0])}" aria-label="Esercizio ${i+1}, serie ${j+1}, ripetizioni"></td><td><input type="number" min="0" step="any" inputmode="decimal" data-s="${i}.${j}.1" value="${esc(x[1])}" aria-label="Esercizio ${i+1}, serie ${j+1}, kg"></td><td><input type="text" data-s="${i}.${j}.2" value="${esc(x[2])}" placeholder="es. RPE 8" aria-label="Esercizio ${i+1}, serie ${j+1}, RPE o note"></td></tr>${e.v?`<tr class="vr"><td class="vt">m/s</td><td colspan="3"><div class="vin"><input type="number" min="0" step="0.01" inputmode="decimal" data-s="${i}.${j}.3" value="${esc(x[3])}" placeholder="vel. media" aria-label="Esercizio ${i+1}, serie ${j+1}, velocità media della ripetizione più veloce"><input type="number" min="0" step="0.01" inputmode="decimal" data-s="${i}.${j}.4" value="${esc(x[4])}" placeholder="vel. ultima rip." aria-label="Esercizio ${i+1}, serie ${j+1}, velocità dell'ultima ripetizione"></div></td></tr>`:''}<tr class="pr"><td></td><td colspan="3" id="tp-${i}-${j}"></td></tr>`).join('')}</tbody></table>${e.v?`<div class="vsum" id="tvx-${i}"></div>`:''}
+  <table class="sets"><thead><tr><th>Serie</th><th>Rip.</th><th>kg</th><th>RPE / note</th></tr></thead><tbody>${e.s.map((x,j)=>`<tr class="g${j%2}"><td class="sn">${j+1}</td><td><input type="number" min="0" step="1" inputmode="numeric" data-s="${i}.${j}.0" value="${esc(x[0])}" aria-label="Esercizio ${i+1}, serie ${j+1}, ripetizioni"></td><td><input type="number" min="0" step="any" inputmode="decimal" data-s="${i}.${j}.1" value="${esc(x[1])}" aria-label="Esercizio ${i+1}, serie ${j+1}, kg"></td><td><input type="text" data-s="${i}.${j}.2" value="${esc(x[2])}" placeholder="es. RPE 8" aria-label="Esercizio ${i+1}, serie ${j+1}, RPE o note"></td></tr>${e.v?`<tr class="vr g${j%2}"><td class="vt">m/s</td><td colspan="3"><div class="vin"><input type="number" min="0" step="0.01" inputmode="decimal" data-s="${i}.${j}.3" value="${esc(x[3])}" placeholder="vel. media" aria-label="Esercizio ${i+1}, serie ${j+1}, velocità media della ripetizione più veloce"><input type="number" min="0" step="0.01" inputmode="decimal" data-s="${i}.${j}.4" value="${esc(x[4])}" placeholder="vel. ultima rip." aria-label="Esercizio ${i+1}, serie ${j+1}, velocità dell'ultima ripetizione"></div></td></tr>`:''}<tr class="pr g${j%2}"><td></td><td colspan="3" id="tp-${i}-${j}"></td></tr>`).join('')}</tbody></table>${e.v?`<div class="vsum" id="tvx-${i}"></div>`:''}
   <div class="acts" style="margin-top:6px"><button type="button" class="btn sm" data-sadd="${i}">+ serie</button>${e.s.length>1?`<button type="button" class="btn ghost sm" data-sdel="${i}">− ultima serie</button>`:''}</div></article>`;
- const days=[];for(let i=0;i<14;i++){const d=addD(today(),-i);const ss=tr.filter(s=>s.d===d);const r=rSummary(a,d);if(ss.length||r)days.push({d,ss,r})}
+ const days=[];for(let i=0;i<14;i++){const d=addD(today(),-i);const ss=tr.filter(s=>s.d===d);if(ss.length)days.push({d,ss})}
  box.innerHTML=`<p class="status" aria-live="polite"></p>
  <h3>${D.id?'Modifica seduta':'Nuova seduta'}</h3>
  <div class="fgrid" id="tform"><label>Data<input type="date" id="tDate" value="${D.d}"></label><label>Tipo<select data-t="ty">${TTYPES.map(t=>`<option${D.ty===t?' selected':''}>${t}</option>`).join('')}</select></label><label>Durata (min)<input type="number" min="1" max="600" data-t="m" value="${esc(D.m)}"></label><label>RPE della seduta (0–10, CR-10)<input type="number" min="0" max="10" step="0.5" data-t="r" value="${esc(D.r)}"></label></div>
@@ -592,15 +595,12 @@ function renderTrain(){
  <label class="blk" style="margin-top:12px;display:block">Note (sensazioni, tecnica, dolori)<input id="tNote" value="${esc(D.note)}"></label>
  <div class="out" id="tOut" style="margin-top:10px"></div>
  <div class="acts"><button class="btn pri" id="tSave">${D.id?'Salva modifiche':'Salva seduta'}</button><button class="btn" id="tClear">Svuota</button></div>
- <div class="kgrid" style="margin-top:22px">
- <article class="calc"><h3>Readiness del ${D.d.slice(8)}/${D.d.slice(5,7)}</h3>${rs&&rs.length?`<div class="chips">${rs.map(chip).join('')}</div>`:`<p class="note">Nessun test di readiness in questa data: registralo in «Readiness».</p>`}</article>
- <article class="calc"><h3>Carico fino al ${D.d.slice(8)}/${D.d.slice(5,7)}</h3><div class="kpis"><div><span>Carico 7 giorni</span><b>${Math.round(k.sum)} UA</b></div><div><span>ACWR (7:28)</span><b class="st ${acC(k.acwr)}">${k.acwr!=null?nf(k.acwr,2):'—'}</b><small>${k.acwr!=null?zone(k.acwr):'servono 4 settimane di dati'}</small></div><div><span>Monotonia</span><b>${k.mono!=null?nf(k.mono,2):'—'}</b></div></div></article></div>
  <h3 style="margin-top:22px">Ultimi 14 giorni</h3>
- ${days.length?tbl(['Data','Sedute','sRPE (UA)','Tonnellaggio (kg)','Readiness'],days.map(x=>{const ua=x.ss.reduce((t,s)=>t+(+s.m||0)*(+s.r||0),0);const to=x.ss.reduce((t,s)=>t+tonn(s),0);const lo=x.r?x.r.filter(r=>r.st==='lo').map(r=>r.l):[];
-  return `<tr><td data-l="Data"><b>${x.d.slice(8)}/${x.d.slice(5,7)}</b></td><td data-l="Sedute">${x.ss.map(s=>`${esc(s.ty)} · ${s.m} min · RPE ${nf(s.r,dec(s.r))}`).join('<br>')||'—'}</td><td class="v" data-l="sRPE">${x.ss.length?Math.round(ua):'—'}</td><td data-l="Tonnellaggio">${to?Math.round(to):'—'}</td><td data-l="Readiness">${x.r?(lo.length?`<span class="st lo">sotto la norma: ${lo.join(', ')}</span>`:x.r.some(r=>r.st!=='base')?'<span class="st ok">nessun indicatore sotto la norma</span>':'linea di base in costruzione'):'—'}</td></tr>`})):'<p class="empty">Nessuna seduta o test negli ultimi 14 giorni.</p>'}
+ ${days.length?tbl(['Data','Sedute','sRPE (UA)','Tonnellaggio (kg)'],days.map(x=>{const ua=x.ss.reduce((t,s)=>t+(+s.m||0)*(+s.r||0),0);const to=x.ss.reduce((t,s)=>t+tonn(s),0);
+  return `<tr><td data-l="Data"><b>${x.d.slice(8)}/${x.d.slice(5,7)}</b></td><td data-l="Sedute">${x.ss.map(s=>`${esc(s.ty)} · ${s.m} min · RPE ${nf(s.r,dec(s.r))}`).join('<br>')||'—'}</td><td class="v" data-l="sRPE">${x.ss.length?Math.round(ua):'—'}</td><td data-l="Tonnellaggio">${to?Math.round(to):'—'}</td></tr>`})):'<p class="empty">Nessuna seduta negli ultimi 14 giorni.</p>'}
  <h3 style="margin-top:22px">Sedute registrate</h3>
  ${tr.length?tbl(['Data','Tipo','Min','RPE','sRPE (UA)','Esercizi',''],tr.slice(0,60).map(s=>`<tr><td data-l="Data"><b>${s.d.slice(8)}/${s.d.slice(5,7)}/${s.d.slice(0,4)}</b></td><td data-l="Tipo">${esc(s.ty)}</td><td data-l="Min">${s.m}</td><td data-l="RPE">${nf(s.r,dec(s.r))}</td><td class="v" data-l="sRPE">${Math.round(s.m*s.r)}</td><td data-l="Esercizi">${setsOf(s).filter(e=>e.n).map(exTxt).join('<br>')||'—'}${s.note?`<br><i>${esc(s.note)}</i>`:''}</td><td><button class="btn ghost sm" data-ted="${esc(s.id)}">Modifica</button> <button class="btn ghost sm" data-tdel="${esc(s.id)}">Elimina</button></td></tr>`),'stack hist'):'<p class="empty">Nessuna seduta registrata.</p>'}
- <details class="method"><summary>Come si calcola e fonti</summary><ul><li>Ogni seduta salvata qui entra anche nel carico (sRPE, ACWR, monotonia) della sezione «Carico»; la readiness viene dai test della sezione «Readiness» nella stessa data.</li><li>Colori della readiness: rosso = sotto la norma, verde = sopra la norma, nero = nella norma, rispetto alla linea di base dell'atleta (media ± DS dei 28 giorni precedenti; soglia di 1 DS: scelta di impostazione). ACWR: nero tra 0,8 e 1,3, rosso fuori.</li>
+ <details class="method"><summary>Come si calcola e fonti</summary><ul><li>Ogni seduta salvata qui entra anche nel carico (sRPE, ACWR, monotonia) della sezione «Carico».</li>
  <li>Carico della seduta = RPE × minuti (sRPE), chiesto circa 30 minuti dopo la fine. <span class="ref">${cite('foster2001').replace(/<br>/g,' ')}</span></li>
  <li>Tonnellaggio = somma di ripetizioni × kg di ogni serie.</li>
  <li>VBT nella seduta: tocca «VBT» sull'esercizio e scrivi per ogni serie la velocità media della ripetizione più veloce e quella dell'ultima. %1RM dalla velocità: squat con la tabella di Sánchez-Medina 2017 (velocità media), panca con l'equazione di Marques 2025 (velocità media propulsiva), stacco con l'equazione di Benavides-Ubric 2020 (velocità media). <span class="ref">${cite('sanchezmedina2017 marques2025 benavides2020').replace(/<br>/g,' · ')}</span></li>
@@ -638,6 +638,58 @@ function renderTrain(){
  box.querySelectorAll('[data-ted]').forEach(b=>b.onclick=()=>{const s=a.train.find(x=>x.id===b.dataset.ted);const ex=setsOf(s);if(!ex.length)ex.push({n:'',s:[blankSet()]});tDraft=Object.assign(blankTr(s.d),JSON.parse(JSON.stringify(s)),{ex,aid:a.id});renderTrain();$('tDate').scrollIntoView?.({block:'center'})});
  box.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma';return}const id=b.dataset.tdel;a.train=a.train.filter(x=>x.id!==id);a.load=(a.load||[]).filter(x=>x.t!=='tr-'+id);persist(a);renderTrain();renderLoad()});
  live();
+}
+
+// ---- Carico: numeri grandi al centro, grafico e tabella in tendina, andamento degli esercizi con VBT ----
+let lView='';
+const exKey=n=>String(n||'').trim().toLowerCase();
+function vbtNames(a){const m=new Map();(a.train||[]).forEach(s=>setsOf(s).forEach(e=>{if(e.v&&e.n&&e.s.some(x=>num_(x[3])>0)){const k=exKey(e.n);if(!m.has(k))m.set(k,e.n.trim())}}));return [...m.entries()]}
+function vbtHist(a,key){const out=[];(a.train||[]).slice().sort((x,y)=>x.d.localeCompare(y.d)).forEach(s=>setsOf(s).forEach(e=>{if(!e.v||exKey(e.n)!==key)return;const l=liftOf(e.n);const ss=e.s.filter(x=>num_(x[3])>0);if(!ss.length)return;
+ const kg=Math.max(...ss.map(x=>num_(x[1])||0));const top=ss.filter(x=>(num_(x[1])||0)===kg);const v=Math.max(...top.map(x=>num_(x[3])));
+ const vls=ss.map(x=>vbtSet(l,x).vl).filter(x=>x!=null);out.push({d:s.d,n:ss.length,kg,v,vl:vls.length?vls.reduce((p,c)=>p+c,0)/vls.length:null,rm:vbtEx(e),l})}));return out}
+function barChart(pts,big,unit,lab){const W=big?760:360,H=big?400:230,T=big?34:26,B=big?40:32,L=6,fs=big?17:12,fv=big?19:13;
+ if(!pts.length)return '<p class="empty">Nessun dato.</p>';const mx=Math.max(...pts.map(p=>p.v)),mn=Math.min(...pts.map(p=>p.v));const lo=Math.max(0,mn-(mx-mn||mx*.1)*0.6);const bw=(W-L*2)/pts.length;
+ const bars=pts.map((p,i)=>{const h=(H-T-B)*((p.v-lo)/((mx-lo)||1))*.9+(H-T-B)*.1,x=L+bw*i+bw*.14,y=H-B-h;
+  return `<g class="wb ${p.cl||''}"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*.72).toFixed(1)}" height="${h.toFixed(1)}" rx="3"><title>${p.lab}: ${p.txt} ${unit}</title></rect><text x="${(x+bw*.36).toFixed(1)}" y="${(y-6).toFixed(1)}" text-anchor="middle" class="wv" style="font-size:${fv}px">${p.txt}</text><text x="${(x+bw*.36).toFixed(1)}" y="${H-B+fs+6}" text-anchor="middle" class="wl" style="font-size:${fs}px">${p.lab}</text></g>`}).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" class="wchart" role="img" aria-label="${esc(lab)}: ${pts.map(p=>p.txt).join(', ')} ${unit}">${bars}<line x1="${L}" x2="${W-L}" y1="${H-B}" y2="${H-B}" class="wax"/></svg>`}
+const zoomBtn='<button type="button" class="zoom" id="lZoom" aria-label="Ingrandisci il grafico"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>';
+function renderLoad(){
+ const box=$('t-car');if(!box)return;const a=getA();
+ if(!a){box.innerHTML=noClient;return}
+ const names=vbtNames(a);if(lView&&!names.some(([k])=>k===lView))lView='';
+ const sel=`<label class="vsel">Cosa vuoi vedere<select id="lView"><option value="">Carico della seduta (sRPE)</option>${names.map(([k,n])=>`<option value="${esc(k)}"${k===lView?' selected':''}>${esc(n)} · velocità (VBT)</option>`).join('')}</select></label>${names.length?'':'<p class="note">Gli esercizi compaiono qui quando registri la velocità con il tasto VBT in «Seduta».</p>'}`;
+ const end=today();let html,chart,zt;
+ if(!lView){
+  const k=wk(a,end);const ss=(a.load||[]).slice().sort((x,y)=>y.d.localeCompare(x.d));const weeks=[0,1,2,3,4,5,6,7].map(i=>{const e=addD(end,-7*i);return{e,...wk(a,e)}});
+  chart=big=>wkChart(a,big);zt='Carico settimanale';
+  html=`<div class="bigk"><div><span>Carico ultimi 7 giorni</span><b>${Math.round(k.sum)}<small> UA</small></b></div><div><span>ACWR (7:28)</span><b class="st ${acC(k.acwr)}">${k.acwr!=null?nf(k.acwr,2):'—'}</b><small>${k.acwr!=null?zone(k.acwr):'servono 4 settimane di dati'}</small></div></div>
+  <div class="smk"><div><span>Monotonia</span><b>${k.mono!=null?nf(k.mono,2):'—'}</b></div><div><span>Strain</span><b>${k.strain!=null?Math.round(k.strain):'—'}</b></div></div>
+  <details class="drop"><summary>Grafico del carico</summary><div class="chartbox"><h3 class="ctit">Carico settimanale (UA)</h3>${chart(false)}${zoomBtn}</div></details>
+  <details class="drop"><summary>Tabella del carico</summary>${tbl(['Settimana fino al','Carico (UA)','Monotonia','Strain','ACWR'],weeks.map(w=>`<tr><td data-l="Settimana">${w.e.slice(8)}/${w.e.slice(5,7)}/${w.e.slice(0,4)}</td><td class="v" data-l="Carico">${Math.round(w.sum)}</td><td data-l="Monotonia">${w.mono!=null?nf(w.mono,2):'—'}</td><td data-l="Strain">${w.strain!=null?Math.round(w.strain):'—'}</td><td class="st ${acC(w.acwr)}" data-l="ACWR">${w.acwr!=null?nf(w.acwr,2):'—'}</td></tr>`),'wk')}
+  <h3 style="margin-top:16px">Sedute</h3>${ss.length?tbl(['Data','Minuti','RPE','sRPE (UA)',''],ss.slice(0,40).map(s=>`<tr><td data-l="Data">${s.d.slice(8)}/${s.d.slice(5,7)}/${s.d.slice(0,4)}</td><td data-l="Minuti">${s.m}</td><td data-l="RPE">${nf(s.r,dec(s.r))}</td><td class="v" data-l="sRPE">${Math.round(s.m*s.r)}</td><td>${String(s.t).startsWith('tr-')?'':`<button class="btn ghost sm" data-del="${esc(s.t)}">Elimina</button>`}</td></tr>`)):'<p class="empty">Nessuna seduta registrata: le sedute salvate in «Seduta» entrano qui da sole.</p>'}</details>
+  <details class="method"><summary>Come si calcola e fonti</summary><ul><li>Carico della seduta = RPE × minuti (sRPE), con l'RPE chiesto circa 30 minuti dopo la fine. Ogni seduta salvata in «Seduta» entra qui. <span class="ref">${cite('foster2001')}</span></li><li>Colori dell'ACWR: nero dentro la fascia 0,8–1,3, rosso fuori. La fascia è quella indicata da Gabbett; il colore è una scelta di impostazione.</li>
+  <li>Monotonia = media dei carichi giornalieri della settimana / deviazione standard (giorni di riposo = 0); strain = carico settimanale × monotonia. <span class="ref">${cite('foster1998')}</span></li>
+  <li>ACWR = carico della settimana (acuto) / media delle ultime 4 settimane (cronico). Nel rugby league un ACWR ≥ 2,11 si associava a un rischio di infortunio del 16,7 %. <span class="ref">${cite('hulin2016')}</span></li>
+  <li>Fascia 0,8–1,3 indicata come «sweet spot», ≥ 1,5 come zona di pericolo. <span class="ref">${cite('gabbett2016')}</span></li>
+  <li>Cautela: una revisione critica conclude che non ci sono prove per usare l'ACWR per ridurre gli infortuni; usalo come segnale, non come regola. <span class="ref">${cite('impellizzeri2020')}</span></li></ul></details>`;
+ }else{
+  const h=vbtHist(a,lView);const nm=names.find(([k])=>k===lView)[1];const last=h[h.length-1],prev=h[h.length-2];const hasRm=h.some(x=>x.rm);
+  const rms=h.filter(x=>x.rm);const lr=rms[rms.length-1],pr=rms[rms.length-2];const ch=lr&&pr?(lr.rm-pr.rm)/pr.rm*100:null;const chC=ch==null?'':ch>=2?'hi':ch<=-2?'lo':'ok';
+  const pts=h.slice(-10).map(x=>hasRm?{lab:`${x.d.slice(8)}/${x.d.slice(5,7)}`,v:x.rm||0,txt:x.rm?nf(x.rm,0):'—'}:{lab:`${x.d.slice(8)}/${x.d.slice(5,7)}`,v:x.v,txt:nf(x.v,2)}).filter(p=>p.v>0);
+  const unit=hasRm?'kg':'m/s';zt=`${nm} · ${hasRm?'1RM stimato (kg)':'velocità media al carico più alto (m/s)'}`;chart=big=>barChart(pts,big,unit,zt);
+  html=`<div class="bigk"><div><span>${hasRm?'1RM stimato, ultima seduta':'Velocità media, ultima seduta'}</span><b>${hasRm?(lr?nf(lr.rm,1):'—'):nf(last.v,2)}<small> ${unit}</small></b><small>${hasRm&&lr?`${lr.d.slice(8)}/${lr.d.slice(5,7)}`:`${last.kg?nf(last.kg,dec(last.kg))+' kg · ':''}${last.d.slice(8)}/${last.d.slice(5,7)}`}</small></div>
+  <div><span>${hasRm?'Rispetto alla seduta prima':'Perdita di velocità media'}</span>${hasRm?`<b class="st ${chC}">${ch!=null?(ch>0?'+':'')+nf(ch,1)+'<small> %</small>':'—'}</b><small>${ch!=null?(chC==='hi'?'in crescita':chC==='lo'?'in calo':'stabile'):'serve una seconda seduta'}</small>`:`<b class="st ${last.vl!=null&&last.vl>20?'lo':'ok'}">${last.vl!=null?nf(last.vl,0)+'<small> %</small>':'—'}</b>`}</div></div>
+  <details class="drop"><summary>Grafico dell'esercizio</summary><div class="chartbox"><h3 class="ctit">${esc(zt)}</h3>${chart(false)}${zoomBtn}</div></details>
+  <details class="drop"><summary>Tabella dell'esercizio</summary>${tbl(['Data','Serie','kg','m/s','Perdita vel.','1RM stim.'],h.slice(-15).reverse().map(x=>`<tr><td data-l="Data"><b>${x.d.slice(8)}/${x.d.slice(5,7)}/${x.d.slice(0,4)}</b></td><td data-l="Serie">${x.n}</td><td data-l="kg">${x.kg?nf(x.kg,dec(x.kg)):'—'}</td><td class="v" data-l="Velocità">${nf(x.v,2)}</td><td class="st ${x.vl==null?'':x.vl>20?'lo':'ok'}" data-l="Perdita">${x.vl!=null?nf(x.vl,0)+' %':'—'}</td><td data-l="1RM">${x.rm?nf(x.rm,1)+' kg':'—'}</td></tr>`),'wk')}</details>
+  <details class="method"><summary>Come si calcola e fonti</summary><ul><li>Dati presi dalle serie con VBT registrate in «Seduta». Velocità media = la più alta tra le serie fatte al carico più alto della seduta.</li>
+  <li>1RM stimato = media delle stime delle serie sopra il 60 % 1RM: squat con la tabella di Sánchez-Medina 2017, panca con l'equazione di Marques 2025, stacco con l'equazione di Benavides-Ubric 2020. Per gli altri esercizi l'app mostra solo la velocità. <span class="ref">${cite('sanchezmedina2017 marques2025 benavides2020').replace(/<br>/g,' · ')}</span></li>
+  <li>Colori: verde se l'1RM stimato sale di almeno il 2 % rispetto alla seduta prima, rosso se scende di almeno il 2 %, nero in mezzo (soglia del 2 %: scelta di impostazione). Perdita di velocità in rosso sopra il 20 % (soglia da Pareja-Blanco 2017, colore come scelta di impostazione). <span class="ref">${cite('pareja2017')}</span></li></ul></details>`;
+ }
+ box.innerHTML=`<p class="status" aria-live="polite"></p>${sel}${html}`;
+ setStatus(STX[store.mode]);
+ $('lView').onchange=e=>{lView=e.target.value;const o=[...box.querySelectorAll('details.drop')].map(d=>d.open);renderLoad();box.querySelectorAll('details.drop').forEach((d,i)=>d.open=!!o[i])};
+ $('lZoom').onclick=()=>openZoom(zt+' · '+(a.name||''),chart);
+ box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{a.load=a.load.filter(s=>s.t!==b.dataset.del);persist(a);renderLoad()});
 }
 
 
@@ -688,8 +740,8 @@ function wkChart(a,big){const end=today();const ws=[7,6,5,4,3,2,1,0].map(i=>{con
   <text x="${(x+bw*.36).toFixed(1)}" y="${H-B+fs*2+12}" text-anchor="middle" class="wa ${cl}" style="font-size:${fs}px">${w.acwr!=null?nf(w.acwr,2):'—'}</text></g>`}).join('');
  return `<svg viewBox="0 0 ${W} ${H}" class="wchart" role="img" aria-label="Carico settimanale delle ultime 8 settimane: ${ws.map(w=>Math.round(w.sum)).join(', ')} UA">${bars}<line x1="${L}" x2="${W-L}" y1="${H-B}" y2="${H-B}" class="wax"/></svg>
  <div class="legend"><span class="st ok">barra nera: ACWR 0,8–1,3</span><span class="st lo">rossa: ACWR fuori fascia</span><span class="st base">grigia: meno di 4 settimane di dati</span></div><p class="note" style="margin:0">Sotto ogni barra: ultimo giorno della settimana e ACWR.</p>`}
-function openZoom(a){const ov=document.createElement('div');ov.className='zoomov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Grafico del carico ingrandito');
- ov.innerHTML=`<div class="zin"><div class="zhead"><h3>Carico settimanale · ${esc(a.name||'')}</h3><button type="button" class="btn" id="zClose">Chiudi</button></div>${wkChart(a,true)}</div>`;
+function openZoom(title,draw){const ov=document.createElement('div');ov.className='zoomov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Grafico ingrandito');
+ ov.innerHTML=`<div class="zin"><div class="zhead"><h3>${esc(title)}</h3><button type="button" class="btn" id="zClose">Chiudi</button></div>${draw(true)}</div>`;
  document.body.appendChild(ov);document.body.style.overflow='hidden';const close=()=>{ov.classList.add('out');document.body.style.overflow='';setTimeout(()=>ov.remove(),reduce?0:200);removeEventListener('keydown',k);$('lZoom')?.focus()};
  const k=e=>{if(e.key==='Escape')close()};addEventListener('keydown',k);$('zClose').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};$('zClose').focus()}
 
@@ -786,7 +838,7 @@ function renderCli(){
  <li><b>iPhone (Safari):</b> apri questa pagina, tocca Condividi e poi «Aggiungi alla schermata Home».</li>
  <li><b>Android (Chrome):</b> apri il menu ⋮ e scegli «Aggiungi a schermata Home» o «Installa app».</li>
  <li>L'icona apre l'app a tutto schermo. ${store.mode==='db'?'I dati restano nel tuo spazio privato su Claude e li ritrovi su ogni dispositivo.':'I dati restano solo su questo telefono e funziona anche senza connessione: salva un backup ogni tanto (qui sopra) e usalo per passare a un altro telefono.'}</li></ul></div>
- <div class="sec"><h3>Fonti</h3><p class="lead">Le formule, le tabelle e le soglie dell'app vengono da questi studi.</p><ol class="bib">${order.map(k=>{const r=R[k];return `<li>${esc(r[0])} (${r[1]}). ${esc(r[2])}. <i>${esc(r[3])}</i>. ${r[4]?`<a href="https://pubmed.ncbi.nlm.nih.gov/${r[4]}/" target="_blank" rel="noopener">PubMed ${r[4]}</a>`:''}${r[5]?`${r[4]?' · ':''}<a href="https://doi.org/${esc(r[5])}" target="_blank" rel="noopener">DOI</a>`:''}${!r[4]&&!r[5]&&r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">Scheda</a>`:''}</li>`}).join('')}</ol></div>`;
+ <details class="method"><summary>Fonti</summary><p class="lead">Le formule, le tabelle e le soglie dell'app vengono da questi studi.</p><ol class="bib">${order.map(k=>{const r=R[k];return `<li>${esc(r[0])} (${r[1]}). ${esc(r[2])}. <i>${esc(r[3])}</i>. ${r[4]?`<a href="https://pubmed.ncbi.nlm.nih.gov/${r[4]}/" target="_blank" rel="noopener">PubMed ${r[4]}</a>`:''}${r[5]?`${r[4]?' · ':''}<a href="https://doi.org/${esc(r[5])}" target="_blank" rel="noopener">DOI</a>`:''}${!r[4]&&!r[5]&&r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">Scheda</a>`:''}</li>`}).join('')}</ol></details>`;
  box.querySelectorAll('.cli').forEach(b=>b.onclick=()=>selectA(b.dataset.id));
  box.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{SET.theme=b.dataset.th;applySet();renderCli()});
  $('sBig').onchange=e=>{SET.big=e.target.checked;applySet()};
