@@ -49,8 +49,7 @@ td.v{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700}
 .scroll{overflow-x:auto}
 .chips{display:flex;flex-direction:column;gap:6px}
 .spark{display:block;width:100%;max-width:160px;height:40px}.spark polyline{fill:none;stroke:var(--red);stroke-width:2}.spark circle{fill:var(--red)}
-.st{font-weight:600}.st.lo{color:#b3261e}.st.hi{color:#1f6f3f}.st.ok{color:var(--mute)}
-:root:not([data-theme=light]) .st.lo{color:light-dark(#b3261e,#ff8a80)}:root:not([data-theme=light]) .st.hi{color:light-dark(#1f6f3f,#7fd69b)}
+.st{font-weight:700}.st.lo,.v.lo{color:light-dark(#c0141b,#ff6b6b)}.st.hi,.v.hi{color:light-dark(#137333,#5fd38a)}.st.ok,.v.ok{color:var(--ink)}.st.base{color:var(--mute);font-weight:600}
 .trials{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.trials input{width:86px}
 .u{font-weight:400;color:var(--mute)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -92,6 +91,17 @@ details.method summary{cursor:pointer;font:700 20px "Barlow Condensed",sans-seri
 table.sets{margin-top:6px;font-size:14px}table.sets th{font-size:13px;padding:4px 4px;border-bottom-width:1px}table.sets td{border:0;padding:3px 4px;vertical-align:middle}
 table.sets th:first-child,table.sets td.sn{width:2.6em;text-align:center;font:700 18px "Barlow Condensed",sans-serif}
 table.sets td:nth-child(2),table.sets td:nth-child(3){width:22%}table.sets tr.pr td{font-size:13px;color:var(--mute);padding-top:0}
+.hp{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.prof{color:#fff;font:700 16px Barlow,sans-serif;text-decoration:none;border:2px solid rgba(255,255,255,.75);border-radius:6px;padding:8px 12px;min-height:44px;display:inline-flex;align-items:center;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prof::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--sig);margin-right:8px;flex:none}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin:8px 0 18px}
+.pcard{font:inherit;text-align:left;cursor:pointer;background:var(--pan);color:var(--ink);border:2px solid transparent;border-radius:10px;padding:16px 18px;min-height:96px;display:flex;flex-direction:column;gap:4px;border-top:6px solid var(--red)}
+.pcard b{font:700 26px/1.05 "Barlow Condensed",sans-serif}.pcard small{color:var(--mute);font-size:14px}
+.pcard[aria-pressed=true]{border-color:var(--ink)}.pcard:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:4px 0 10px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:currentColor}
+details.expl{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}details.expl summary{cursor:pointer;font-weight:700;color:var(--red);min-height:40px;display:flex;align-items:center}
+details.method{margin-top:26px}details.method>summary{list-style:none}details.method>summary::after{content:"＋";margin-left:auto;font-size:22px}details.method[open]>summary::after{content:"－"}
+table.mini td:first-child{white-space:nowrap}
 .sec{margin-top:26px;padding-top:16px;border-top:6px solid var(--ink)}
 .steps{margin:6px 0 0;padding-left:20px}.steps li{margin-bottom:6px}
 .bib{padding-left:22px;font-size:14px}.bib li{margin-bottom:8px}
@@ -112,13 +122,14 @@ table.wk{font-size:14px}table.wk td,table.wk th{padding:7px 5px}
 <body>
 <header class="top"><div class="in">
 <h1>Diario <span>del preparatore</span></h1>
-<label class="inl" style="color:#fff">Cliente <select id="cSel" aria-label="Cliente attivo"></select></label>
+<div class="hp"><a class="prof" href="#benvenuto" id="pBtn" aria-label="Cambia profilo">Profilo</a><label class="inl" style="color:#fff" id="cLab">Cliente <select id="cSel" aria-label="Cliente attivo"></select></label></div>
 </div></header>
 
 <main>
-<section class="view" id="v-readiness" aria-labelledby="h-r"><h2 id="h-r">Readiness</h2><p class="lead">Test rapidi del giorno confrontati con la linea di base del cliente.</p><div id="t-day"></div></section>
+<section class="view" id="v-benvenuto" hidden aria-labelledby="h-b"><h2 id="h-b">Benvenuto</h2><p class="lead">Scegli il profilo su cui lavori: una squadra, un gruppo di atleti o i tuoi clienti personali. Ogni profilo ha i suoi atleti, separati dagli altri.</p><div id="t-ben"></div></section>
+<section class="view" id="v-readiness" hidden aria-labelledby="h-r"><h2 id="h-r">Readiness</h2><p class="lead">Test rapidi del giorno confrontati con la linea di base del cliente.</p><div id="t-day"></div></section>
 <section class="view" id="v-seduta" hidden aria-labelledby="h-s"><h2 id="h-s">Seduta</h2><div id="t-tr"></div></section>
-<section class="view" id="v-carico" hidden aria-labelledby="h-c"><h2 id="h-c">Carico</h2><p class="lead">Carico interno con il metodo sRPE: settimana, monotonia, strain e rapporto acuto:cronico.</p><div id="t-car"></div></section>
+<section class="view" id="v-carico" hidden aria-labelledby="h-c"><h2 id="h-c">Carico</h2><p class="lead">Carico interno con il metodo sRPE (RPE × minuti).</p><div id="t-car"></div></section>
 <section class="view" id="v-calcoli" hidden aria-labelledby="h-k"><h2 id="h-k">Calcolatori</h2><p class="lead">Non servono clienti: scegli il calcolatore, inserisci i valori e il risultato si aggiorna mentre scrivi.</p><label class="pick">Calcolatore<select id="kPick" aria-controls="t-calc"></select></label><div id="t-calc" style="margin-top:12px"></div></section>
 <section class="view" id="v-clienti" hidden aria-labelledby="h-l"><h2 id="h-l">Clienti</h2><div id="t-cli"></div></section>
 </main>
@@ -171,12 +182,17 @@ caven2020:["Caven EJG, Bryan TJE, Dingley AF, et al.",2020,"Group versus individ
 pareja2017:["Pareja-Blanco F, Rodríguez-Rosell D, Sánchez-Medina L, et al.",2017,"Effects of velocity loss during resistance training on athletic performance, strength gains and muscle adaptations","Scand J Med Sci Sports 27:724-735","27038416","10.1111/sms.12678"],
 claudino2017:["Claudino JG, Cronin J, Mezêncio B, et al.",2017,"The countermovement jump to monitor neuromuscular status: a meta-analysis","J Sci Med Sport 20:397-402","27663764","10.1016/j.jsams.2016.08.011"],
 mclean2010:["McLean BD, Coutts AJ, Kelly V, et al.",2010,"Neuromuscular, endocrine, and perceptual fatigue responses during different length between-match microcycles in professional rugby league players","Int J Sports Physiol Perform 5:367-383","20861526","10.1123/ijspp.5.3.367"],
-varga2026:["Varga Z, Lukács G, Gárdonyi A, et al.",2026,"Preliminary field evaluation and exploratory external-association analysis of a modified wellness questionnaire for short-term monitoring in elite male water polo players","Front Sports Act Living 8:1902609","42682523","10.3389/fspor.2026.1902609"]
+varga2026:["Varga Z, Lukács G, Gárdonyi A, et al.",2026,"Preliminary field evaluation and exploratory external-association analysis of a modified wellness questionnaire for short-term monitoring in elite male water polo players","Front Sports Act Living 8:1902609","42682523","10.3389/fspor.2026.1902609"],
+shimano2006:["Shimano T, Kraemer WJ, Spiering BA, et al.",2006,"Relationship between the number of repetitions and selected percentages of one repetition maximum in free weight exercises in trained and untrained men","J Strength Cond Res 20:819-823","","","https://www.bisp-surf.de/Record/PU201205003424/Solr"],
+haischer2023:["Haischer MH, Carzoli JP, Cooke DM, et al.",2023,"Predicting total back squat repetitions from repetition velocity and velocity loss","J Hum Kinet 87:167-178","37229411","10.5114/jhk/162021"],
+cholewa2019:["Cholewa JM, Atalag O, Zinchenko A, et al.",2019,"Anthropometrical determinants of deadlift variant performance","J Sports Sci Med 18:448-453","31427866",""],
+benavides2020:["Benavides-Ubric A, Díez-Fernández DM, Rodríguez-Pérez MA, et al.",2020,"Analysis of the load-velocity relationship in deadlift exercise","J Sports Sci Med 19:452-459","32874097",""],
+gantois2022:["Gantois P, Fonseca FS, Nakamura FY, et al.",2022,"Analysis of velocity- and power-load relationships of the free-weight back-squat and hexagonal bar deadlift exercises","Biol Sport 40:201-208","36636177","10.5114/biolsport.2023.112966"]
 };
 const SPORTS={"calcio":"Calcio","pallavolo":"Pallavolo","basket":"Pallacanestro","rugby":"Rugby a 15","pallamano":"Pallamano","mma":"MMA","pugilato":"Pugilato","kickboxing":"Kickboxing","judo":"Judo","velocita":"Atletica: velocità (100 m)","fondo":"Atletica: mezzofondo e fondo","tennis":"Tennis","nuoto":"Nuoto","ciclismo":"Ciclismo su strada","canottaggio":"Canottaggio","pallanuoto":"Pallanuoto","lotta":"Lotta","sollevamento":"Sollevamento pesi","sci":"Sci alpino","ginnastica":"Ginnastica artistica","capoeira":"Capoeira"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num={};let order=[];
-const cite=ks=>ks.split(' ').map(k=>{const r=R[k];if(!r)return '';const a=r[0].split(',')[0].replace(/ [A-ZÀ-Ý]{1,3}$/,'');return `<a href="${r[4]?`https://pubmed.ncbi.nlm.nih.gov/${r[4]}/`:`https://doi.org/${r[5]}`}" target="_blank" rel="noopener" title="${esc(r[2])}">${esc(a)} ${r[1]}</a>`}).join('<br>');
+const cite=ks=>ks.split(' ').map(k=>{const r=R[k];if(!r)return '';const a=r[0].split(',')[0].replace(/ [A-ZÀ-Ý]{1,3}$/,'');return `<a href="${r[4]?`https://pubmed.ncbi.nlm.nih.gov/${r[4]}/`:r[5]?`https://doi.org/${r[5]}`:r[6]}" target="_blank" rel="noopener" title="${esc(r[2])}">${esc(a)} ${r[1]}</a>`}).join('<br>');
 const dec=v=>{const s=String(v);return s.includes('.')?s.split('.')[1].length:0};
 const nf=(v,d)=>Number(v).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
 const $=id=>document.getElementById(id);
@@ -184,7 +200,18 @@ function tbl(head,rows,cls){return `<div class="scroll"><table class="${cls||'st
 const LVL={E:"Élite / professionisti",N:"Nazionale / semi-pro",A:"Amatoriale / regionale"};
 
 // ---- Archivio clienti: spazio privato (db) con ripiego nel browser ----
-const store={mode:'local',col:null,list:[],q:{}};
+const store={mode:'local',col:null,list:[],q:{},prof:[],pcol:null};
+const PKEY='diario-profili';
+const readProf=()=>{try{return JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){return[]}};
+const writeProf=()=>{try{localStorage.setItem(PKEY,JSON.stringify(store.prof))}catch(e){}};
+function persistP(p){if(store.mode==='db'&&store.pcol)store.pcol.doc(p.id).set(clean(p)).catch(()=>setStatus('Salvataggio non riuscito: riprova.'));writeProf()}
+function removeP(id){store.prof=store.prof.filter(x=>x.id!==id);if(store.mode==='db'&&store.pcol)store.pcol.doc(id).delete().catch(()=>{});writeProf()}
+const PTYPES=["Squadra","Gruppo di atleti","Clienti personali","Io"];
+let prof=null;try{prof=localStorage.getItem('diario-prof')}catch(e){}
+const getP=()=>store.prof.find(p=>p.id===prof)||null;
+const orphans=()=>store.list.filter(a=>!a.pr||!store.prof.some(p=>p.id===a.pr));
+const vis=()=>prof==='_none'?orphans():store.list.filter(a=>a.pr===prof);
+function selectP(id){prof=id;try{localStorage.setItem('diario-prof',id)}catch(e){}selA=null;dDraft=null;tDraft=null;refreshAll();location.hash='#readiness'}
 const LKEY='diario-clienti';
 const readLocal=()=>{try{return JSON.parse(localStorage.getItem(LKEY)||'[]')}catch(e){return[]}};
 const writeLocal=()=>{try{localStorage.setItem(LKEY,JSON.stringify(store.list))}catch(e){}};
@@ -195,10 +222,12 @@ function removeA(id){store.list=store.list.filter(x=>x.id!==id);if(store.mode===
 function setStatus(t){document.querySelectorAll('.status').forEach(e=>e.textContent=t)}
 let toastT=null;function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
 async function initStore(){
- store.list=readLocal();refreshAll();
+ store.list=readLocal();store.prof=readProf();refreshAll();show();
  const c=window.claude;if(!c||!c.use)return;
  try{const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;const uid=await user.id();if(!uid)return;
-  store.col=db.collection('data/users/'+uid);
+  store.col=db.collection('data/users/'+uid);store.pcol=db.collection('data/users/'+uid+'/lists/profili');
+  store.pcol.onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;const lp=readProf();store.prof=snap.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
+   lp.filter(l=>!store.prof.some(x=>x.id===l.id)).forEach(p=>{store.prof.push(p);store.pcol.doc(p.id).set(clean(p)).catch(()=>{})});writeProf();refreshAll();show()},()=>{});
   store.col.onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
    const local=readLocal();store.mode='db';store.list=snap.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
    const miss=local.filter(l=>!store.list.some(x=>x.id===l.id));
@@ -208,12 +237,36 @@ async function initStore(){
 }
 const newId=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let selA=null;try{selA=localStorage.getItem('diario-sel')}catch(e){}
-const getA=()=>store.list.find(a=>a.id===selA)||null;
+const getA=()=>vis().find(a=>a.id===selA)||null;
 function selectA(id){selA=id;dDraft=null;tDraft=null;try{localStorage.setItem('diario-sel',id)}catch(e){}refreshAll()}
-function refreshAll(){if(!getA()&&store.list.length)selA=store.list[0].id;renderSel();renderLoad();renderDaily();renderTrain();renderCli();setStatus(STX[store.mode])}
-function renderSel(){const s=$('cSel');s.innerHTML=store.list.length?store.list.map(x=>`<option value="${esc(x.id)}"${x.id===selA?' selected':''}>${esc(x.name||'Senza nome')}</option>`).join(''):'<option value="">Nessun cliente</option>';s.disabled=!store.list.length}
+function refreshAll(){const v=vis();if(!getA()&&v.length)selA=v[0].id;renderSel();renderBen();renderLoad();renderDaily();renderTrain();renderCli();setStatus(STX[store.mode])}
+function renderSel(){const p=getP();$('pBtn').textContent=p?p.name:prof==='_none'?'Senza profilo':'Scegli profilo';const s=$('cSel');const v=vis();s.innerHTML=v.length?v.map(x=>`<option value="${esc(x.id)}"${x.id===selA?' selected':''}>${esc(x.name||'Senza nome')}</option>`).join(''):'<option value="">Nessun cliente</option>';s.disabled=!v.length}
 $('cSel').onchange=e=>selectA(e.target.value);
-const noClient=`<p class="empty">Aggiungi prima un cliente nella sezione <a href="#clienti">Clienti</a> (anche te stesso): ogni dato si registra per cliente.</p>`;
+const noClient=`<p class="empty">Nessun cliente in questo profilo. Aggiungilo nella sezione <a href="#clienti">Clienti</a> (anche te stesso): ogni dato si registra per cliente.</p>`;
+
+// ---- Benvenuto e profili ----
+let pEdit=null;
+function renderBen(){const box=$('t-ben');if(!box)return;
+ const cnt=id=>store.list.filter(a=>a.pr===id).length;const orf=orphans().length;
+ const card=(id,name,sub)=>`<button class="pcard" data-p="${esc(id)}" aria-pressed="${prof===id}"><b>${esc(name)}</b><small>${sub}</small></button>`;
+ const pe=pEdit&&pEdit!=='new'?store.prof.find(p=>p.id===pEdit):null;
+ box.innerHTML=`<div class="plist">${store.prof.map(p=>card(p.id,p.name,`${esc(p.ty||'')} · ${cnt(p.id)} ${cnt(p.id)===1?'atleta':'atleti'}`)).join('')}${orf?card('_none','Senza profilo',`${orf} ${orf===1?'atleta':'atleti'} da assegnare`):''}</div>
+ ${!store.prof.length?`<p class="empty">Crea il primo profilo: per esempio il nome della squadra, «Clienti personal» o «Io».</p>`:''}
+ <div class="acts" style="margin-top:0"><button class="btn pri" id="pNew">Nuovo profilo</button>${getP()?`<button class="btn" id="pRen">Rinomina «${esc(getP().name)}»</button>`:''}</div>
+ ${pEdit?`<form class="calc" id="pForm" style="margin-top:14px" autocomplete="off"><h3>${pe?'Modifica profilo':'Nuovo profilo'}</h3><div class="fgrid"><label>Nome<input id="pName" required value="${esc(pe?pe.name:'')}" placeholder="es. Under 17, Clienti personal"></label><label>Tipo<select id="pTy">${PTYPES.map(x=>`<option${pe&&pe.ty===x?' selected':''}>${x}</option>`).join('')}</select></label></div>
+ <div class="acts"><button class="btn pri" type="submit">Salva profilo</button><button class="btn ghost" type="button" id="pCancel">Annulla</button>${pe?`<button class="btn ghost" type="button" id="pDel">Elimina profilo</button>`:''}</div>${pe?`<p class="note">Eliminando il profilo i suoi atleti non si cancellano: finiscono in «Senza profilo».</p>`:''}</form>`:''}
+ <p class="status" aria-live="polite"></p>`;
+ box.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>{pEdit=null;selectP(b.dataset.p)});
+ $('pNew').onclick=()=>{pEdit='new';renderBen();$('pName').focus()};
+ if($('pRen'))$('pRen').onclick=()=>{pEdit=prof;renderBen();$('pName').focus()};
+ if(pEdit){$('pCancel').onclick=()=>{pEdit=null;renderBen()};
+  $('pForm').onsubmit=e=>{e.preventDefault();const name=$('pName').value.trim();if(!name)return;
+   if(pe){pe.name=name;pe.ty=$('pTy').value;persistP(pe);pEdit=null;refreshAll();return}
+   const p={id:'p'+newId().slice(1),name,ty:$('pTy').value};store.prof.push(p);persistP(p);
+   if(!store.prof.some(x=>x.id!==p.id)&&orphans().length){orphans().forEach(a=>{a.pr=p.id;persist(a)})}
+   pEdit=null;selectP(p.id)};
+  if($('pDel'))$('pDel').onclick=()=>{const b=$('pDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma: elimina «'+pe.name+'»';return}removeP(pe.id);pEdit=null;prof=null;refreshAll()}}
+}
 
 // ---- Menu a tendina: test e calcolatori ----
 const TESTS=[["all","Tutti i test"],["0","Benessere"],["1","CMJ"],["2","Drop jump (RSI)"],["3","VBT squat"],["4","VBT panca piana"],["5","VBT stacco"],["6","Sprint 10/20/30 m"],["7","Cambio di direzione (505)"]];
@@ -228,6 +281,7 @@ const today=()=>{const d=new Date();return iso(new Date(Date.UTC(d.getFullYear()
 const addD=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)};
 function daily(a,end,n){const m={};(a.load||[]).forEach(s=>{m[s.d]=(m[s.d]||0)+s.m*s.r});const o=[];for(let i=n-1;i>=0;i--){const d=addD(end,-i);o.push({d,v:m[d]||0})}return o}
 function wk(a,end){const l7=daily(a,end,7).map(x=>x.v),l28=daily(a,end,28).map(x=>x.v);const sum=l7.reduce((p,c)=>p+c,0),mean=sum/7;const sd=Math.sqrt(l7.reduce((p,c)=>p+(c-mean)**2,0)/6);const mono=sd>0?mean/sd:null;const ch=l28.reduce((p,c)=>p+c,0)/4;const first=(a.load||[]).map(s=>s.d).sort()[0];const full=first&&first<=addD(end,-21);return{sum,mono,strain:mono!=null?sum*mono:null,acwr:full&&ch>0?sum/ch:null}}
+const acC=v=>v==null?'':v>=0.8&&v<=1.3?'ok':'lo';
 const zone=v=>v==null?'':v>=1.5?'zona di rischio (≥ 1,5)':v>=0.8&&v<=1.3?'zona 0,8–1,3':v<0.8?'sotto 0,8':'tra 1,3 e 1,5';
 function loadChart(a){const end=today(),days=daily(a,end,42);const mx=Math.max(100,...days.map(d=>d.v));const W=720,H=230,L=46,Rr=40,T=14,B=34,w=(W-L-Rr)/42;
  const ac=days.map(d=>wk(a,d.d).acwr);const ya=v=>T+(H-T-B)*(1-Math.min(v,2.5)/2.5);
@@ -248,16 +302,16 @@ function renderLoad(){
  const weeks=[0,1,2,3,4,5].map(i=>{const e=addD(end,-7*i);return{e,...wk(a,e)}});
  box.innerHTML=`<p class="status" aria-live="polite"></p>
  <div class="cmp"><div><form id="lform" class="aform"><h3>Nuova seduta</h3><div class="fgrid"><label>Data<input type="date" name="d" value="${end}" required></label><label>Durata (min)<input type="number" name="m" min="1" max="600" required></label><label>RPE (0–10, CR-10)<input type="number" name="r" min="0" max="10" step="0.5" required></label></div><div class="acts"><button class="btn pri">Aggiungi seduta</button></div></form>
- <p class="note">Carico della seduta = RPE × minuti (sRPE, ${cite('foster2001').replace(/<br>/g,' ')}). RPE chiesto circa 30 minuti dopo la fine.</p></div>
- <div><div class="kpis"><div><span>Carico 7 giorni</span><b>${Math.round(k.sum)} UA</b></div><div><span>Monotonia</span><b>${k.mono!=null?nf(k.mono,2):'—'}</b></div><div><span>Strain</span><b>${k.strain!=null?Math.round(k.strain):'—'}</b></div><div><span>ACWR (7:28)</span><b>${k.acwr!=null?nf(k.acwr,2):'—'}</b><small>${k.acwr!=null?zone(k.acwr):'servono 4 settimane di dati'}</small></div></div></div></div>
+ </div>
+ <div><div class="kpis"><div><span>Carico 7 giorni</span><b>${Math.round(k.sum)} UA</b></div><div><span>Monotonia</span><b>${k.mono!=null?nf(k.mono,2):'—'}</b></div><div><span>Strain</span><b>${k.strain!=null?Math.round(k.strain):'—'}</b></div><div><span>ACWR (7:28)</span><b class="st ${acC(k.acwr)}">${k.acwr!=null?nf(k.acwr,2):'—'}</b><small>${k.acwr!=null?zone(k.acwr):'servono 4 settimane di dati'}</small></div></div><div class="legend" style="margin-top:8px"><span class="st ok">ACWR 0,8–1,3: nella norma</span><span class="st lo">fuori dalla fascia</span></div></div></div>
  <div style="margin:22px 0">${loadChart(a)}</div>
- ${tbl(['Settimana fino al','Carico (UA)','Monotonia','Strain','ACWR'],weeks.map(w=>`<tr><td data-l="Settimana">${w.e.slice(8)}/${w.e.slice(5,7)}/${w.e.slice(0,4)}</td><td class="v" data-l="Carico">${Math.round(w.sum)}</td><td data-l="Monotonia">${w.mono!=null?nf(w.mono,2):'—'}</td><td data-l="Strain">${w.strain!=null?Math.round(w.strain):'—'}</td><td data-l="ACWR">${w.acwr!=null?nf(w.acwr,2):'—'}</td></tr>`),'wk')}
- <div class="method"><h3>Come si calcola e come leggerlo</h3><ul>
+ ${tbl(['Settimana fino al','Carico (UA)','Monotonia','Strain','ACWR'],weeks.map(w=>`<tr><td data-l="Settimana">${w.e.slice(8)}/${w.e.slice(5,7)}/${w.e.slice(0,4)}</td><td class="v" data-l="Carico">${Math.round(w.sum)}</td><td data-l="Monotonia">${w.mono!=null?nf(w.mono,2):'—'}</td><td data-l="Strain">${w.strain!=null?Math.round(w.strain):'—'}</td><td class="st ${acC(w.acwr)}" data-l="ACWR">${w.acwr!=null?nf(w.acwr,2):'—'}</td></tr>`),'wk')}
+ <h3 style="margin-top:20px">Sedute registrate</h3>${ss.length?tbl(['Data','Minuti','RPE','sRPE (UA)',''],ss.slice(0,40).map(s=>`<tr><td data-l="Data">${s.d}${String(s.t).startsWith('tr-')?' · dal diario':''}</td><td data-l="Minuti">${s.m}</td><td data-l="RPE">${nf(s.r,dec(s.r))}</td><td class="v" data-l="sRPE">${Math.round(s.m*s.r)}</td><td><button class="btn ghost sm" data-del="${esc(s.t)}">Elimina</button></td></tr>`)):'<p class="empty">Nessuna seduta registrata.</p>'}
+ <details class="method"><summary>Come si calcola e fonti</summary><ul><li>Carico della seduta = RPE × minuti (sRPE), con l'RPE chiesto circa 30 minuti dopo la fine. <span class="ref">${cite('foster2001')}</span></li><li>Colori dell'ACWR: nero dentro la fascia 0,8–1,3, rosso fuori (sopra 1,3 il carico sale troppo in fretta, sotto 0,8 cala molto rispetto alle ultime 4 settimane). La soglia è la fascia indicata da Gabbett; il colore è una scelta di impostazione.</li>
  <li>Monotonia = media dei carichi giornalieri della settimana / deviazione standard (giorni di riposo = 0); strain = carico settimanale × monotonia. <span class="ref">${cite('foster1998')}</span></li>
  <li>ACWR = carico della settimana (acuto) / media delle ultime 4 settimane (cronico). Nel rugby league un ACWR ≥ 2,11 si associava a un rischio di infortunio del 16,7 %; una media di 2 settimane ≥ 1,54 con carico cronico alto al 28,6 %. <span class="ref">${cite('hulin2016')}</span></li>
  <li>Fascia 0,8–1,3 indicata come «sweet spot», ≥ 1,5 come zona di pericolo. <span class="ref">${cite('gabbett2016')}</span></li>
- <li>Cautela: una revisione critica conclude che non ci sono prove per usare l'ACWR per ridurre gli infortuni; usalo come segnale, non come regola. <span class="ref">${cite('impellizzeri2020')}</span></li></ul></div>
- <h3 style="margin-top:20px">Sedute registrate</h3>${ss.length?tbl(['Data','Minuti','RPE','sRPE (UA)',''],ss.slice(0,40).map(s=>`<tr><td data-l="Data">${s.d}${String(s.t).startsWith('tr-')?' · dal diario':''}</td><td data-l="Minuti">${s.m}</td><td data-l="RPE">${nf(s.r,dec(s.r))}</td><td class="v" data-l="sRPE">${Math.round(s.m*s.r)}</td><td><button class="btn ghost sm" data-del="${esc(s.t)}">Elimina</button></td></tr>`)):'<p class="empty">Nessuna seduta registrata.</p>'}`;
+ <li>Cautela: una revisione critica conclude che non ci sono prove per usare l'ACWR per ridurre gli infortuni; usalo come segnale, non come regola. <span class="ref">${cite('impellizzeri2020')}</span></li></ul></details>`;
  setStatus(STX[store.mode]);
  $('lform').onsubmit=e=>{e.preventDefault();const f=e.target;a.load=a.load||[];const E=n=>f.elements.namedItem(n).value;a.load.push({d:E('d'),m:+E('m'),r:+E('r'),t:newId()});persist(a);renderLoad();renderTrain()};
  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{a.load=a.load.filter(s=>s.t!==b.dataset.del);persist(a);renderLoad()});
@@ -268,29 +322,43 @@ const T1RM={1:100,2:95,3:93,4:90,5:87,6:85,7:83,8:80,9:77,10:75,11:70,12:67,15:6
 const repsAt=p=>{if(p<65)return null;let r=null;for(const [k,v] of Object.entries(T1RM)){if(v>=p)r=+k}return r};
 function calcHTML(){const c=k=>`<span class="ref">${cite(k).replace(/<br>/g,' · ')}</span>`;
  return `<div class="kgrid">
- <article class="calc" id="c1rm"><h3>1RM e zone di carico</h3><div class="fgrid"><label>Esercizio<select name="ex"><option value="cp">Panca / distensioni</option><option value="lp">Leg press</option><option value="ot">Altro</option></select></label><label>Carico (kg)<input name="w" type="number" step="0.5" value="100"></label><label>Ripetizioni a esaurimento<input name="n" type="number" min="1" max="15" value="5"></label></div><div class="out"></div>
- <p class="note">Tabella %1RM–ripetizioni dei manuali riportata da ${c('nuzzo2024')}: la meta-analisi trova grande variabilità individuale e più ripetizioni alla leg press che alla panca. Equazioni dal 5RM: ${c('reynolds2006')}. Zone: forza ≥ 80 % 1RM, potenza 30–70 % ${c('acsm2026')}.</p></article>
+ <article class="calc" id="c1rm"><h3>1RM e zone di carico</h3><div class="fgrid"><label>Esercizio<select name="ex"><option value="bp">Panca piana</option><option value="sq">Back squat</option><option value="dl">Stacco da terra</option><option value="lp">Leg press</option><option value="ot">Altro</option></select></label><label>Carico (kg)<input name="w" type="number" step="0.5" inputmode="decimal" value="100"></label><label>Ripetizioni a esaurimento<input name="n" type="number" min="1" max="40" inputmode="numeric" value="5"></label><label>Velocità media della ripetizione più veloce (m/s, facoltativa)<input name="v" type="number" step="0.01" min="0" inputmode="decimal" placeholder="es. 0,55"></label></div><div class="out"></div>
+ <details class="expl"><summary>Come si calcola e fonti</summary><p class="note">Tabella %1RM–ripetizioni dei manuali riportata da ${c('nuzzo2024')}: la meta-analisi trova grande variabilità individuale e più ripetizioni alla leg press che alla panca (a 80 % 1RM 13,1 contro 8,8; a 70 % 19,0 contro 14,1). Equazioni dal 5RM: ${c('reynolds2006')}. Zone: forza ≥ 80 % 1RM, potenza 30–70 % ${c('acsm2026')}.<br><br><b>Ripetizioni negli studi.</b> Back squat, uomini allenati: 29,9 ± 7,4 a 60 %, 12,3 ± 2,5 a 80 %, 5,8 ± 2,3 a 90 % 1RM; panca: 21,7 ± 3,8, 9,2 ± 1,6 e 4,0 ± 1,3. Nello squat si fanno più ripetizioni che nella panca soprattutto a 60 %, perché lavora più massa muscolare ${c('shimano2006')}. Back squat a 70 %: 14 ± 4 ripetizioni (da 6 a 28) in 56 soggetti allenati ${c('haischer2023')}. Stacco da terra a 60 %: 20,7 ± 8,9 ripetizioni in 47 principianti dello stacco ${c('cholewa2019')}; per lo stacco non abbiamo trovato dati verificati ad altri carichi. Il «1RM dalle ripetizioni dell'esercizio» interpola questi valori medi: è una stima con grande variabilità tra persone.<br><br><b>Velocità del bilanciere.</b> Back squat: velocità media (MV) di 80 uomini allenati, 1RM a 0,32 ± 0,03 m/s ${c('sanchezmedina2017')}; con la velocità media propulsiva (MPV) un altro studio trova 1,09 m/s a 30 %, 0,75 a 60 %, 0,52 a 80 % e 0,30 ± 0,03 m/s al 1RM ${c('gantois2022')}. Stacco da terra: MV di 50 uomini allenati (1RM almeno 1,5 volte il peso corporeo), da 1,02 ± 0,09 m/s a 40 % a 0,33 ± 0,04 m/s al 1RM; %1RM = −80,188 × MV + 124,929 (errore standard 5,55 %) ${c('benavides2020')}. Panca: %1RM = 110,893 − 64,187 × MPV, affidabile tra 70 e 90 % 1RM ${c('marques2025')}. Misura la velocità con un encoder lineare alla massima intenzione; i valori sono medie di gruppo, il profilo individuale (sezione Readiness) è più preciso.</p></details></article>
  <article class="calc" id="cfc"><h3>Frequenza cardiaca</h3><div class="fgrid"><label>Età (anni)<input name="age" type="number" value="25"></label><label>FC a riposo (bpm)<input name="rest" type="number" value="55"></label></div><div class="out"></div>
- <p class="note">FCmax = 208 − 0,7 × età ${c('tanaka2001')}. FC bersaglio = FC riposo + % × (FCmax − FC riposo) ${c('karvonen1957')}.</p></article>
+ <details class="expl"><summary>Come si calcola e fonti</summary><p class="note">FCmax = 208 − 0,7 × età ${c('tanaka2001')}. FC bersaglio = FC riposo + % × (FCmax − FC riposo) ${c('karvonen1957')}.</p></details></article>
  <article class="calc" id="cyy"><h3>Yo-Yo IR1 → VO₂max</h3><div class="fgrid"><label>Distanza (m)<input name="d" type="number" step="40" value="1800"></label><label>Superficie<select name="s"><option value="">Non indicata</option><option value="g">Erba naturale</option><option value="t">Erba sintetica</option></select></label></div><div class="out"></div>
- <p class="note">VO₂max = distanza × 0,0084 + 36,4 (equazione riportata da ${c('ferigne2025')}). Coefficiente di variazione test-retest 4,9 %; correlazione con la corsa ad alta intensità in partita r = 0,71 ${c('krustrup2003')}.</p></article>
+ <details class="expl"><summary>Come si calcola e fonti</summary><p class="note">VO₂max = distanza × 0,0084 + 36,4 (equazione riportata da ${c('ferigne2025')}). Coefficiente di variazione test-retest 4,9 %; correlazione con la corsa ad alta intensità in partita r = 0,71 ${c('krustrup2003')}.</p></details></article>
  <article class="calc" id="cift"><h3>30-15 IFT: VO₂max e intervalli</h3><div class="fgrid"><label>VIFT (km/h)<input name="v" type="number" step="0.5" value="19"></label><label>Età<input name="a" type="number" value="22"></label><label>Sesso<select name="g"><option value="1">Uomo</option><option value="2">Donna</option></select></label><label>Massa (kg)<input name="bw" type="number" value="75"></label></div><div class="out"></div>
- <p class="note">VO₂max = 28,3 − 2,15·G − 0,741·A − 0,0357·P + 0,0586·A·VIFT + 1,03·VIFT (G = 1 uomini, 2 donne) ${c('buchheit2008')} ${c('li2026')}. Protocollo: navette su 40 m, 30 s di corsa e 15 s di recupero passivo, partenza a 8 km/h e +0,5 km/h a ogni stadio, zone di tolleranza di 3 m; stop al terzo mancato arrivo consecutivo; VIFT = velocità dell'ultimo stadio completato ${c('cheng2025')}. Affidabilità: ICC 0,80–0,99, CV 1,5–6,0 % ${c('grgic2021')}. Protocolli: ${c('louit2025')} ${c('viano2018')}. Distanze in linea retta: per percorsi a navetta serve una correzione per i cambi di direzione.</p></article>
+ <details class="expl"><summary>Come si calcola e fonti</summary><p class="note">VO₂max = 28,3 − 2,15·G − 0,741·A − 0,0357·P + 0,0586·A·VIFT + 1,03·VIFT (G = 1 uomini, 2 donne) ${c('buchheit2008')} ${c('li2026')}. Protocollo: navette su 40 m, 30 s di corsa e 15 s di recupero passivo, partenza a 8 km/h e +0,5 km/h a ogni stadio, zone di tolleranza di 3 m; stop al terzo mancato arrivo consecutivo; VIFT = velocità dell'ultimo stadio completato ${c('cheng2025')}. Affidabilità: ICC 0,80–0,99, CV 1,5–6,0 % ${c('grgic2021')}. Protocolli: ${c('louit2025')} ${c('viano2018')}. Distanze in linea retta: per percorsi a navetta serve una correzione per i cambi di direzione.</p></details></article>
  <article class="calc" id="cjmp"><h3>Indici di salto e forza</h3><div class="fgrid"><label>Drop jump: altezza (cm)<input name="djh" type="number" step="0.1" value="35"></label><label>Drop jump: contatto (ms)<input name="djc" type="number" value="200"></label><label>CMJ altezza (cm)<input name="cmj" type="number" step="0.1" value="40"></label><label>CMJ tempo al decollo (ms)<input name="ttt" type="number" value="800"></label><label>SJ altezza (cm)<input name="sj" type="number" step="0.1" value="37"></label><label>CMJ picco di forza (N)<input name="cpf" type="number" value="2200"></label><label>IMTP picco di forza (N)<input name="ipf" type="number" value="3200"></label></div><div class="out"></div>
- <p class="note">RSI = altezza / tempo di contatto; RSImod = altezza CMJ / tempo al decollo ${c('ebben2010')} (negli uomini ≈ 28 % più alto ${c('beckham2019')}). EUR = CMJ / SJ ${c('mcguigan2006')}. DSI = picco CMJ / picco IMTP: gruppo basso 0,55 ± 0,10, alto 0,92 ± 0,11 ${c('mcmahon2017')}; soglia di assegnazione 0,90 ${c('plesa2024')}.</p></article>
+ <details class="expl"><summary>Come si calcola e fonti</summary><p class="note">RSI = altezza / tempo di contatto; RSImod = altezza CMJ / tempo al decollo ${c('ebben2010')} (negli uomini ≈ 28 % più alto ${c('beckham2019')}). EUR = CMJ / SJ ${c('mcguigan2006')}. DSI = picco CMJ / picco IMTP: gruppo basso 0,55 ± 0,10, alto 0,92 ± 0,11 ${c('mcmahon2017')}; soglia di assegnazione 0,90 ${c('plesa2024')}.</p></details></article>
  <article class="calc" id="csd"><h3>Sprint ripetuti: decremento</h3><label>Tempi delle prove (s), separati da spazio<input name="t" value="4.10 4.18 4.25 4.31 4.40 4.45"></label><div class="out"></div>
- <p class="note">Sdec = (somma dei tempi / (miglior tempo × n) − 1) × 100: la misura di fatica più valida negli sprint ripetuti ${c('glaister2008')}.</p></article>
+ <details class="expl"><summary>Come si calcola e fonti</summary><p class="note">Sdec = (somma dei tempi / (miglior tempo × n) − 1) × 100: la misura di fatica più valida negli sprint ripetuti ${c('glaister2008')}.</p></details></article>
  <article class="calc" id="csj"><h3>Special Judo Fitness Test</h3><div class="fgrid"><label>Proiezioni serie A<input name="a" type="number" value="6"></label><label>Serie B<input name="b" type="number" value="11"></label><label>Serie C<input name="c" type="number" value="10"></label><label>FC subito dopo (bpm)<input name="h1" type="number" value="180"></label><label>FC dopo 1 minuto<input name="h2" type="number" value="150"></label></div><div class="out"></div>
- <p class="note">Protocollo: serie A di 15 s, B e C di 30 s, con 10 s di riposo passivo; l'atleta parte a 3 m da ciascuno dei due compagni e li proietta alternandoli con ippon-seoi-nage; FC subito dopo e dopo 1 minuto ${c('sterk2019')}. Indice = (FC finale + FC a 1 minuto) / proiezioni totali. Classificazione dalla tabella normativa maschile senior ${c('sterk2019')}; per le donne vedi ${c('sterk2014')}.</p></article>
+ <details class="expl"><summary>Come si calcola e fonti</summary><p class="note">Protocollo: serie A di 15 s, B e C di 30 s, con 10 s di riposo passivo; l'atleta parte a 3 m da ciascuno dei due compagni e li proietta alternandoli con ippon-seoi-nage; FC subito dopo e dopo 1 minuto ${c('sterk2019')}. Indice = (FC finale + FC a 1 minuto) / proiezioni totali. Classificazione dalla tabella normativa maschile senior ${c('sterk2019')}; per le donne vedi ${c('sterk2014')}.</p></details></article>
  </div>`}
 function bindCalc(){
  const on=(id,fn)=>{const el=$(id);const run=()=>{const v={};el.querySelectorAll('[name]').forEach(i=>v[i.name]=i.tagName==='SELECT'||i.name==='t'?i.value:parseFloat(i.value));el.querySelector('.out').innerHTML=fn(v)};el.addEventListener('input',run);run()};
  const big=(l,v,s)=>`<div class="big"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
  const ok=(...a)=>a.every(x=>isFinite(x)&&x>0);
- on('c1rm',v=>{if(!ok(v.w,v.n))return '';const p=T1RM[v.n];let h='';let rm=null;
-  if(p){rm=v.w/(p/100);h+=big('1RM stimato (tabella)',nf(rm,1)+' kg',`${v.n} rip ≈ ${p} % 1RM`)}else h+=`<p class="empty">La tabella riporta 1–12 e 15 ripetizioni.</p>`;
-  if(v.n===5&&v.ex!=='ot'){const r=v.ex==='cp'?1.1307*v.w+0.6999:1.0970*v.w+14.2546;h+=big('1RM dal 5RM (Reynolds)',nf(r,1)+' kg',`errore standard ${v.ex==='cp'?'2,98':'16,16'} kg`);rm=rm||r}
-  if(rm)h+=`<table class="mini"><thead><tr><th>% 1RM</th><th>kg</th><th>rip. (tabella)</th><th>zona</th></tr></thead><tbody>${[100,95,90,85,80,75,70,65,60,50,40,30].map(q=>`<tr><td>${q} %</td><td><b>${nf(rm*q/100,1)}</b></td><td>${repsAt(q)||'—'}</td><td>${q>=80?'forza':q<=70&&q>=30?'potenza':''}</td></tr>`).join('')}</tbody></table>`;return h});
+ on('c1rm',v=>{if(!ok(v.w,v.n))return '';const EX=v.ex;let h='';let rm=null;const p=T1RM[v.n];
+  const DLV={40:1.02,45:0.97,50:0.91,55:0.85,60:0.80,65:0.74,70:0.68,75:0.62,80:0.57,85:0.51,90:0.45,95:0.39,100:0.33};
+  const SQV=Object.fromEntries(SQ_MV);
+  const vel=q=>EX==='sq'?SQV[q]:EX==='dl'?DLV[q]:EX==='bp'&&q>=40?(110.893-q)/64.187:null;
+  const vLab=EX==='bp'?'MPV (m/s)':'MV (m/s)';
+  const STUD={sq:{60:'29,9 ± 7,4',70:'14 ± 4',80:'12,3 ± 2,5',90:'5,8 ± 2,3'},bp:{60:'21,7 ± 3,8',70:'14,1',80:'8,8',90:'4,0 ± 1,3'},dl:{60:'20,7 ± 8,9'},lp:{70:'19,0',80:'13,1'}}[EX]||{};
+  const PTS={sq:[[90,5.8],[80,12.3],[70,14],[60,29.9]],bp:[[90,4.0],[80,8.8],[70,14.1],[60,21.7]],lp:[[80,13.1],[70,19.0]]}[EX];
+  const fromReps=n=>{if(!PTS)return null;for(let i=0;i<PTS.length-1;i++){const[p1,r1]=PTS[i],[p2,r2]=PTS[i+1];if(n>=r1&&n<=r2)return p1+(n-r1)/(r2-r1)*(p2-p1)}return null};
+  if(p){rm=v.w/(p/100);h+=big('1RM stimato (tabella dei manuali)',nf(rm,1)+' kg',`${v.n} rip ≈ ${p} % 1RM`)}else h+=`<p class="empty">La tabella dei manuali riporta 1–12 e 15 ripetizioni.</p>`;
+  const pr=fromReps(v.n);if(pr){const r2=v.w/(pr/100);h+=big("1RM dalle ripetizioni dell'esercizio (studi)",nf(r2,1)+' kg',`${v.n} rip ≈ ${nf(pr,0)} % 1RM`);rm=rm||r2}
+  if(v.n===5&&(EX==='bp'||EX==='lp')){const r=EX==='bp'?1.1307*v.w+0.6999:1.0970*v.w+14.2546;h+=big('1RM dal 5RM (Reynolds)',nf(r,1)+' kg',`errore standard ${EX==='bp'?'2,98':'16,16'} kg`);rm=rm||r}
+  if(v.v>0){let pv=null;if(EX==='sq')pv=pctFromV('sq',v.v);else if(EX==='dl')pv=-80.188*v.v+124.929;else if(EX==='bp')pv=pctFromV('bp',v.v);
+   if(pv&&pv>20&&pv<=105){const r3=v.w/(pv/100);h+=big('1RM dalla velocità',nf(r3,1)+' kg',`${nf(v.v,2)} m/s ≈ ${nf(pv,0)} % 1RM`);rm=rm||r3}
+   else h+=`<p class="warn">${EX==='lp'||EX==='ot'?'Per questo esercizio non c\'è un profilo carico–velocità verificato.':'Velocità fuori dal campo dei dati di riferimento.'}</p>`}
+  if(rm){const hasV=['sq','dl','bp'].includes(EX);const hasS=Object.keys(STUD).length;
+   h+=`<div class="scroll"><table class="mini"><thead><tr><th>% 1RM</th><th>kg</th><th>rip. (manuali)</th>${hasS?'<th>rip. negli studi</th>':''}${hasV?`<th>${vLab}</th>`:''}<th>zona</th></tr></thead><tbody>${[100,95,90,85,80,75,70,65,60,55,50,45,40,30].map(q=>{const vv=hasV?vel(q):null;return `<tr><td>${q} %</td><td><b>${nf(rm*q/100,1)}</b></td><td>${repsAt(q)||'—'}</td>${hasS?`<td>${STUD[q]||''}</td>`:''}${hasV?`<td>${vv!=null?nf(vv,2):'—'}</td>`:''}<td>${q>=80?'forza':q<=70&&q>=30?'potenza':''}</td></tr>`}).join('')}</tbody></table></div>`;
+   if(hasV)h+=`<p class="note">Velocità: ${EX==='sq'?'back squat, velocità media (Sánchez-Medina 2017)':EX==='dl'?'stacco da terra, velocità media (Benavides-Ubric 2020)':'panca, velocità media propulsiva dall\'equazione di Marques 2025'}. Fonti e dettagli nella tendina qui sotto.</p>`}
+  return h});
  on('cfc',v=>{if(!ok(v.age,v.rest))return '';const mx=208-0.7*v.age;return big('FCmax stimata',Math.round(mx)+' bpm')+`<table class="mini"><thead><tr><th>% riserva</th><th>FC bersaglio</th></tr></thead><tbody>${[50,60,70,80,90,95].map(q=>`<tr><td>${q} %</td><td><b>${Math.round(v.rest+q/100*(mx-v.rest))} bpm</b></td></tr>`).join('')}</tbody></table>`});
  on('cyy',v=>{if(!ok(v.d))return '';const vo=v.d*0.0084+36.4;return big('VO₂max stimato',nf(vo,1)+' ml·kg⁻¹·min⁻¹')+(v.s?`<p class="warn">${v.s==='g'?'Su erba naturale la stima tende a sovrastimare il VO₂max (2370 ± 662 m su erba contro 1441 ± 463 m su sintetico).':'Su erba sintetica la stima tende a sottostimare il VO₂max (1441 ± 463 m su sintetico contro 2370 ± 662 m su erba).'}</p>`:'')});
  on('cift',v=>{if(!ok(v.v,v.a,v.bw))return '';const vo=28.3-2.15*v.g-0.741*v.a-0.0357*v.bw+0.0586*v.a*v.v+1.03*v.v;const ms=v.v/3.6;const dd=(p,s)=>Math.round(ms*p*s);
@@ -346,7 +414,7 @@ function renderDaily(){
   <div class="out" id="out-${l}"></div></article>`};
  const r=last?readyRows(a,last):'';
  box.innerHTML=`<p class="status" aria-live="polite"></p>
- ${last?`<h3 style="margin-top:12px">Readiness del ${last.d.slice(8)}/${last.d.slice(5,7)}/${last.d.slice(0,4)}</h3><p class="lead">Ogni indicatore è confrontato con la linea di base dell'atleta: media ± DS dei suoi valori nei 28 giorni precedenti (servono almeno 3 giornate).</p>${r}`:''}
+ ${last?`<h3 style="margin-top:12px">Readiness del ${last.d.slice(8)}/${last.d.slice(5,7)}/${last.d.slice(0,4)}</h3><div class="legend"><span class="st lo">sotto la norma</span><span class="st ok">nella norma</span><span class="st hi">sopra la norma</span><span class="st base">linea di base in costruzione</span></div>${r}`:''}
  <h3 style="margin-top:22px">Giornata di test</h3>
  <div class="athbar"><label class="inl">Data <input type="date" id="dDate" value="${D.d}"></label></div>
  <label class="pick">Test da registrare<select id="dTest" aria-controls="dform">${TESTS.map(([v,l])=>`<option value="${v}"${tSel===v?" selected":""}>${l}</option>`).join("")}</select></label>
@@ -360,7 +428,9 @@ function renderDaily(){
  </div>
  <label style="margin-top:12px">Note (orario, superficie, sensazioni)<input id="dNote" value="${esc(D.note||'')}"></label>
  <div class="acts"><button class="btn pri" id="dSave">Salva la giornata</button><button class="btn ghost" id="dClear">Svuota</button></div>
- <div class="method"><h3>Come leggere i numeri</h3><ul>
+ <h3 style="margin-top:22px">Storico del diario</h3>
+ ${ent.length?tbl(['Data',...RIND.map(x=>x[1]+(x[2]?` (${x[2]})`:'')),''],ent.slice(0,60).map(e=>{const m=metrics(e,a);return `<tr><td data-l="Data"><b>${e.d.slice(8)}/${e.d.slice(5,7)}</b></td>${RIND.map(([k,l,u,dir,dd])=>{if(m[k]==null)return `<td data-l="${l}"></td>`;const b=baseline(a,e.d,k);const z=b.mu!=null&&b.sd>0?(m[k]-b.mu)/b.sd*dir:null;return `<td class="st ${z==null?'base':z<=-1?'lo':z>=1?'hi':'ok'}" data-l="${l}">${nf(m[k],dd)}</td>`}).join('')}<td><button class="btn ghost sm" data-ded="${esc(e.id)}">Modifica</button> <button class="btn ghost sm" data-ddel="${esc(e.id)}">Elimina</button></td></tr>`}),'stack hist'):'<p class="empty">Nessuna giornata registrata.</p>'}
+ <details class="method"><summary>Come leggere i numeri e fonti</summary><ul><li>Colori: rosso = sotto la norma, verde = sopra la norma, nero = nella norma. Ogni indicatore è confrontato con la linea di base dell'atleta: media ± DS dei suoi valori nei 28 giorni precedenti (servono almeno 3 giornate).</li>
  <li>Squat: % 1RM stimato dalla velocità media con la tabella di 80 uomini allenati (1RM a 0,32 ± 0,03 m/s; 70 % a 0,82, 80 % a 0,67, 90 % a 0,50 m/s). <span class="ref">${cite('sanchezmedina2017').replace(/<br>/g,' ')}</span></li>
  <li>Panca: % 1RM = 110,893 − 64,187 × MPV (errore standard 3,4 % 1RM); stime affidabili con carichi dal 70 al 90 % 1RM, non dal 40 al 60 %. <span class="ref">${cite('marques2025').replace(/<br>/g,' ')}</span> Velocità media al 1RM 0,16 ± 0,04 m/s; il rapporto velocità–%1RM resta stabile anche quando il 1RM sale. <span class="ref">${cite('gonzalezbadillo2010').replace(/<br>/g,' ')}</span></li>
  <li>Stacco: non c'è una tabella generale verificata per lo stacco classico, quindi serve il profilo individuale con la velocità al 1RM dell'atleta (nello stacco con trap bar la media era 0,25 m/s). La stima è valida sopra l'80 % 1RM. <span class="ref">${cite('janicijevic2024').replace(/<br>/g,' ')} · ${cite('li2026dl').replace(/<br>/g,' ')}</span></li>
@@ -368,9 +438,7 @@ function renderDaily(){
  <li>Perdita di velocità nella serie: con il 20 % stessi guadagni di forza nello squat e più CMJ (+9,5 % contro +3,5 %) rispetto al 40 %, con il 40 % di ripetizioni in meno; il 40 % dava più ipertrofia. <span class="ref">${cite('pareja2017').replace(/<br>/g,' ')}</span></li>
  <li>CMJ: per il monitoraggio la media delle prove è più sensibile del salto migliore a fatica e supercompensazione. Dopo una partita di rugby league CMJ e benessere percepito restano ridotti per almeno 48 ore e tornano alla base in circa 4 giorni. <span class="ref">${cite('claudino2017').replace(/<br>/g,' ')} · ${cite('mclean2010').replace(/<br>/g,' ')}</span></li>
  <li>Benessere: i questionari brevi hanno bassa affidabilità tra atleti e grande variabilità individuale (cambiamento minimo rilevabile ≈ 1,7 punti sui punteggi compositi): confronta ogni atleta con sé stesso. <span class="ref">${cite('varga2026').replace(/<br>/g,' ')}</span></li>
- <li>Lo stato «sotto la norma» o «sopra la norma» scatta quando il valore si discosta di almeno 1 DS dalla linea di base: è una scelta di impostazione, non una soglia tratta dagli studi.</li></ul></div>
- <h3 style="margin-top:22px">Storico del diario</h3>
- ${ent.length?tbl(['Data',...RIND.map(x=>x[1]+(x[2]?` (${x[2]})`:'')),''],ent.slice(0,60).map(e=>{const m=metrics(e,a);return `<tr><td data-l="Data"><b>${e.d.slice(8)}/${e.d.slice(5,7)}</b></td>${RIND.map(([k,l,u,dir,dd])=>`<td data-l="${l}">${m[k]!=null?nf(m[k],dd):'—'}</td>`).join('')}<td><button class="btn ghost sm" data-ded="${esc(e.id)}">Modifica</button> <button class="btn ghost sm" data-ddel="${esc(e.id)}">Elimina</button></td></tr>`}),'stack hist'):'<p class="empty">Nessuna giornata registrata.</p>'}`;
+ <li>Lo stato «sotto la norma» o «sopra la norma» scatta quando il valore si discosta di almeno 1 DS dalla linea di base: è una scelta di impostazione, non una soglia tratta dagli studi.</li></ul></details>`;
  setStatus(STX[store.mode]);
  const setP=(path,v)=>{const ks=path.split('.');let o=D;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v};
  box.querySelectorAll('[data-p]').forEach(i=>{const h=()=>{setP(i.dataset.p,i.value);liveDaily(a)};i.oninput=h;i.onchange=h});
@@ -395,9 +463,9 @@ function liveDaily(a){const D=dDraft;if(!D)return;const m=metrics(D,a);const set
   if(x.vl!=null)h+=big('Perdita di velocità nella serie',nf(x.vl,1)+' %');const b=baseline(a,D.d,'rm_'+l);if(m['rm_'+l]&&b.mu)h+=`<p class="note">Rispetto alla linea di base (${nf(b.mu,1)} kg): ${(m['rm_'+l]-b.mu)/b.mu*100>=0?'+':''}${nf((m['rm_'+l]-b.mu)/b.mu*100,1)} %</p>`;set('out-'+l,h)});
  set('out-sp',['s10','s20','s30'].filter(k=>m[k]!=null).map(k=>big(k.slice(1)+' m migliore',nf(m[k],2)+' s')).join(''));
  set('out-cod',m.c505!=null?big('505 migliore',nf(m.c505,2)+' s',m.codd!=null?'deficit '+nf(m.codd,2)+' s':'inserisci anche lo sprint 10 m per il deficit'):'')}
-function readyRows(a,e){const m=metrics(e,a);const rows=RIND.filter(([k])=>m[k]!=null).map(([k,l,u,dir,dd])=>{const b=baseline(a,e.d,k);let st='linea di base in costruzione',ch='—',cls='';
+function readyRows(a,e){const m=metrics(e,a);const rows=RIND.filter(([k])=>m[k]!=null).map(([k,l,u,dir,dd])=>{const b=baseline(a,e.d,k);let st='linea di base in costruzione',ch='—',cls=' base';
   if(b.mu!=null){const d=(m[k]-b.mu)/b.mu*100;ch=(d>=0?'+':'')+nf(d,1)+' %';const z=b.sd>0?(m[k]-b.mu)/b.sd*dir:0;st=z<=-1?'sotto la norma':z>=1?'sopra la norma':'nella norma';cls=z<=-1?' lo':z>=1?' hi':' ok'}
-  return `<tr><td data-l="Indicatore"><b>${l}</b></td><td class="v" data-l="Oggi">${nf(m[k],dd)} ${u}</td><td data-l="Linea di base">${b.mu!=null?`${nf(b.mu,dd)} ± ${nf(b.sd,dd)} (${b.n} giorni)`:`${b.n} giorni`}</td><td class="v" data-l="Variazione">${ch}</td><td data-l="Stato"><span class="st${cls}">${st}</span></td><td data-l="Ultimi 42 giorni">${spark(a,k,dir)}</td></tr>`});
+  return `<tr><td data-l="Indicatore"><b>${l}</b></td><td class="v${cls}" data-l="Oggi">${nf(m[k],dd)} ${u}</td><td data-l="Linea di base">${b.mu!=null?`${nf(b.mu,dd)} ± ${nf(b.sd,dd)} (${b.n} giorni)`:`${b.n} giorni`}</td><td class="v${cls}" data-l="Variazione">${ch}</td><td data-l="Stato"><span class="st${cls}">${st}</span></td><td data-l="Ultimi 42 giorni">${spark(a,k,dir)}</td></tr>`});
  return tbl(['Indicatore','Oggi','Linea di base','Variazione','Stato','Ultimi 42 giorni'],rows,'stack rdy')}
 
 // ---- Diario degli allenamenti (collegato a readiness e carico) ----
@@ -422,14 +490,13 @@ function renderTrain(){
  if(!tDraft||tDraft.aid!==a.id)tDraft=Object.assign(blankTr(today()),{aid:a.id});
  const D=tDraft;const tr=(a.train||[]).slice().sort((x,y)=>y.d.localeCompare(x.d)||String(y.id).localeCompare(String(x.id)));
  const rs=rSummary(a,D.d);const k=wk(a,D.d);
- const chip=r=>`<span class="st ${r.st==='base'?'ok':r.st}">${r.l}: ${nf(r.v,r.dd)}${r.u?' '+r.u:''} · ${r.st==='lo'?'sotto la norma':r.st==='hi'?'sopra la norma':r.st==='ok'?'nella norma':'linea di base in costruzione'}</span>`;
+ const chip=r=>`<span class="st ${r.st}">${r.l}: ${nf(r.v,r.dd)}${r.u?' '+r.u:''} · ${r.st==='lo'?'sotto la norma':r.st==='hi'?'sopra la norma':r.st==='ok'?'nella norma':'linea di base in costruzione'}</span>`;
  D.ex=D.ex.map(normEx);
  const exCard=(e,i)=>`<article class="exc"><div class="exh"><input type="text" list="exl" data-en="${i}" value="${esc(e.n)}" placeholder="Esercizio ${i+1}" aria-label="Nome esercizio ${i+1}"><button type="button" class="btn ghost sm" data-exdel="${i}" aria-label="Togli esercizio ${i+1}">Togli</button></div>
   <table class="sets"><thead><tr><th>Serie</th><th>Rip.</th><th>kg</th><th>RPE / note</th></tr></thead><tbody>${e.s.map((x,j)=>`<tr><td class="sn">${j+1}</td><td><input type="number" min="0" step="1" inputmode="numeric" data-s="${i}.${j}.0" value="${esc(x[0])}" aria-label="Esercizio ${i+1}, serie ${j+1}, ripetizioni"></td><td><input type="number" min="0" step="any" inputmode="decimal" data-s="${i}.${j}.1" value="${esc(x[1])}" aria-label="Esercizio ${i+1}, serie ${j+1}, kg"></td><td><input type="text" data-s="${i}.${j}.2" value="${esc(x[2])}" placeholder="es. RPE 8" aria-label="Esercizio ${i+1}, serie ${j+1}, RPE o note"></td></tr><tr class="pr"><td></td><td colspan="3" id="tp-${i}-${j}"></td></tr>`).join('')}</tbody></table>
   <div class="acts" style="margin-top:6px"><button type="button" class="btn sm" data-sadd="${i}">+ serie</button>${e.s.length>1?`<button type="button" class="btn ghost sm" data-sdel="${i}">− ultima serie</button>`:''}</div></article>`;
  const days=[];for(let i=0;i<14;i++){const d=addD(today(),-i);const ss=tr.filter(s=>s.d===d);const r=rSummary(a,d);if(ss.length||r)days.push({d,ss,r})}
  box.innerHTML=`<p class="status" aria-live="polite"></p>
- <p class="lead" style="margin-top:10px">Ogni seduta salvata qui entra anche nel monitoraggio del carico (sRPE, ACWR, monotonia) della sezione «Carico»; la readiness viene dai test della sezione «Readiness» nella stessa data.</p>
  <h3>${D.id?'Modifica seduta':'Nuova seduta'}</h3>
  <div class="fgrid" id="tform"><label>Data<input type="date" id="tDate" value="${D.d}"></label><label>Tipo<select data-t="ty">${TTYPES.map(t=>`<option${D.ty===t?' selected':''}>${t}</option>`).join('')}</select></label><label>Durata (min)<input type="number" min="1" max="600" data-t="m" value="${esc(D.m)}"></label><label>RPE della seduta (0–10, CR-10)<input type="number" min="0" max="10" step="0.5" data-t="r" value="${esc(D.r)}"></label></div>
  <datalist id="exl">${EXLIST.map(x=>`<option value="${x}">`).join('')}</datalist>
@@ -440,17 +507,17 @@ function renderTrain(){
  <div class="out" id="tOut" style="margin-top:10px"></div>
  <div class="acts"><button class="btn pri" id="tSave">${D.id?'Salva modifiche':'Salva seduta'}</button><button class="btn" id="tClear">Svuota</button></div>
  <div class="kgrid" style="margin-top:22px">
- <article class="calc"><h3>Readiness del ${D.d.slice(8)}/${D.d.slice(5,7)}</h3>${rs&&rs.length?`<div class="chips">${rs.map(chip).join('')}</div><p class="note">Stato rispetto alla linea di base dell'atleta (media ± DS dei 28 giorni precedenti, soglia 1 DS: scelta di impostazione).</p>`:`<p class="note">Nessun test di readiness in questa data: registralo in «Readiness».</p>`}</article>
- <article class="calc"><h3>Carico fino al ${D.d.slice(8)}/${D.d.slice(5,7)}</h3><div class="kpis"><div><span>Carico 7 giorni</span><b>${Math.round(k.sum)} UA</b></div><div><span>ACWR (7:28)</span><b>${k.acwr!=null?nf(k.acwr,2):'—'}</b><small>${k.acwr!=null?zone(k.acwr):'servono 4 settimane di dati'}</small></div><div><span>Monotonia</span><b>${k.mono!=null?nf(k.mono,2):'—'}</b></div></div></article></div>
- <div class="method" style="margin-top:18px"><h3>Come si calcola</h3><ul>
- <li>Carico della seduta = RPE × minuti (sRPE), chiesto circa 30 minuti dopo la fine. <span class="ref">${cite('foster2001').replace(/<br>/g,' ')}</span></li>
- <li>Tonnellaggio = somma di ripetizioni × kg di ogni serie.</li>
- <li>% 1RM del giorno: per squat, panca e stacco usa l'1RM stimato dalla velocità nel «Readiness» della stessa data o dei 7 giorni prima. <span class="ref">${cite('sanchezmedina2017').replace(/<br>/g,' ')} · ${cite('gonzalezbadillo2010').replace(/<br>/g,' ')}</span></li></ul></div>
+ <article class="calc"><h3>Readiness del ${D.d.slice(8)}/${D.d.slice(5,7)}</h3>${rs&&rs.length?`<div class="chips">${rs.map(chip).join('')}</div>`:`<p class="note">Nessun test di readiness in questa data: registralo in «Readiness».</p>`}</article>
+ <article class="calc"><h3>Carico fino al ${D.d.slice(8)}/${D.d.slice(5,7)}</h3><div class="kpis"><div><span>Carico 7 giorni</span><b>${Math.round(k.sum)} UA</b></div><div><span>ACWR (7:28)</span><b class="st ${acC(k.acwr)}">${k.acwr!=null?nf(k.acwr,2):'—'}</b><small>${k.acwr!=null?zone(k.acwr):'servono 4 settimane di dati'}</small></div><div><span>Monotonia</span><b>${k.mono!=null?nf(k.mono,2):'—'}</b></div></div></article></div>
  <h3 style="margin-top:22px">Ultimi 14 giorni</h3>
  ${days.length?tbl(['Data','Sedute','sRPE (UA)','Tonnellaggio (kg)','Readiness'],days.map(x=>{const ua=x.ss.reduce((t,s)=>t+(+s.m||0)*(+s.r||0),0);const to=x.ss.reduce((t,s)=>t+tonn(s),0);const lo=x.r?x.r.filter(r=>r.st==='lo').map(r=>r.l):[];
   return `<tr><td data-l="Data"><b>${x.d.slice(8)}/${x.d.slice(5,7)}</b></td><td data-l="Sedute">${x.ss.map(s=>`${esc(s.ty)} · ${s.m} min · RPE ${nf(s.r,dec(s.r))}`).join('<br>')||'—'}</td><td class="v" data-l="sRPE">${x.ss.length?Math.round(ua):'—'}</td><td data-l="Tonnellaggio">${to?Math.round(to):'—'}</td><td data-l="Readiness">${x.r?(lo.length?`<span class="st lo">sotto la norma: ${lo.join(', ')}</span>`:x.r.some(r=>r.st!=='base')?'<span class="st ok">nessun indicatore sotto la norma</span>':'linea di base in costruzione'):'—'}</td></tr>`})):'<p class="empty">Nessuna seduta o test negli ultimi 14 giorni.</p>'}
  <h3 style="margin-top:22px">Sedute registrate</h3>
- ${tr.length?tbl(['Data','Tipo','Min','RPE','sRPE (UA)','Esercizi',''],tr.slice(0,60).map(s=>`<tr><td data-l="Data"><b>${s.d.slice(8)}/${s.d.slice(5,7)}/${s.d.slice(0,4)}</b></td><td data-l="Tipo">${esc(s.ty)}</td><td data-l="Min">${s.m}</td><td data-l="RPE">${nf(s.r,dec(s.r))}</td><td class="v" data-l="sRPE">${Math.round(s.m*s.r)}</td><td data-l="Esercizi">${setsOf(s).filter(e=>e.n).map(exTxt).join('<br>')||'—'}${s.note?`<br><i>${esc(s.note)}</i>`:''}</td><td><button class="btn ghost sm" data-ted="${esc(s.id)}">Modifica</button> <button class="btn ghost sm" data-tdel="${esc(s.id)}">Elimina</button></td></tr>`),'stack hist'):'<p class="empty">Nessuna seduta registrata.</p>'}`;
+ ${tr.length?tbl(['Data','Tipo','Min','RPE','sRPE (UA)','Esercizi',''],tr.slice(0,60).map(s=>`<tr><td data-l="Data"><b>${s.d.slice(8)}/${s.d.slice(5,7)}/${s.d.slice(0,4)}</b></td><td data-l="Tipo">${esc(s.ty)}</td><td data-l="Min">${s.m}</td><td data-l="RPE">${nf(s.r,dec(s.r))}</td><td class="v" data-l="sRPE">${Math.round(s.m*s.r)}</td><td data-l="Esercizi">${setsOf(s).filter(e=>e.n).map(exTxt).join('<br>')||'—'}${s.note?`<br><i>${esc(s.note)}</i>`:''}</td><td><button class="btn ghost sm" data-ted="${esc(s.id)}">Modifica</button> <button class="btn ghost sm" data-tdel="${esc(s.id)}">Elimina</button></td></tr>`),'stack hist'):'<p class="empty">Nessuna seduta registrata.</p>'}
+ <details class="method"><summary>Come si calcola e fonti</summary><ul><li>Ogni seduta salvata qui entra anche nel carico (sRPE, ACWR, monotonia) della sezione «Carico»; la readiness viene dai test della sezione «Readiness» nella stessa data.</li><li>Colori della readiness: rosso = sotto la norma, verde = sopra la norma, nero = nella norma, rispetto alla linea di base dell'atleta (media ± DS dei 28 giorni precedenti; soglia di 1 DS: scelta di impostazione). ACWR: nero tra 0,8 e 1,3, rosso fuori.</li>
+ <li>Carico della seduta = RPE × minuti (sRPE), chiesto circa 30 minuti dopo la fine. <span class="ref">${cite('foster2001').replace(/<br>/g,' ')}</span></li>
+ <li>Tonnellaggio = somma di ripetizioni × kg di ogni serie.</li>
+ <li>% 1RM del giorno: per squat, panca e stacco usa l'1RM stimato dalla velocità nel «Readiness» della stessa data o dei 7 giorni prima. <span class="ref">${cite('sanchezmedina2017').replace(/<br>/g,' ')} · ${cite('gonzalezbadillo2010').replace(/<br>/g,' ')}</span></li></ul></details>`;
  setStatus(STX[store.mode]);
  const live=()=>{const ua=(+D.m||0)*(+D.r||0);const to=tonn(D);$('tOut').innerHTML=`<div class="kpis"><div><span>sRPE seduta</span><b>${D.m&&D.r!==''?Math.round(ua)+' UA':'—'}</b></div><div><span>Tonnellaggio</span><b>${to?Math.round(to)+' kg':'—'}</b></div></div>`;
   D.ex.forEach((e,i)=>{const l=liftOf(e.n||'');const rm=l?rmNear(a,D.d,l):null;e.s.forEach((x,j)=>{const c=$(`tp-${i}-${j}`);if(!c)return;const kg=parseFloat(x[1]);const t=rm&&kg>0?`${nf(kg/rm.v*100,0)} % dell'1RM del giorno (${nf(rm.v,1)} kg, ${rm.d.slice(8)}/${rm.d.slice(5,7)})`:'';c.textContent=t;c.parentNode.hidden=!t})})};
@@ -480,21 +547,23 @@ function renderTrain(){
 let editNew=false;
 function renderCli(){
  const box=$('t-cli');const a=getA();
- const lst=store.list.map(x=>{const n=(x.train||[]).length,last=(x.train||[]).map(s=>s.d).sort().pop();return `<button class="cli" data-id="${esc(x.id)}" aria-pressed="${x.id===selA}">${esc(x.name||'Senza nome')}<small>${esc(SPORTS[x.sp]||x.spt||'')}${n?` · ${n} sedute · ultima ${last.slice(8)}/${last.slice(5,7)}`:''}</small></button>`}).join('');
+ const lst=vis().map(x=>{const n=(x.train||[]).length,last=(x.train||[]).map(s=>s.d).sort().pop();return `<button class="cli" data-id="${esc(x.id)}" aria-pressed="${x.id===selA}">${esc(x.name||'Senza nome')}<small>${esc(SPORTS[x.sp]||x.spt||'')}${n?` · ${n} sedute · ultima ${last.slice(8)}/${last.slice(5,7)}`:''}</small></button>`}).join('');
  const sp=a?a.sp:'';
  box.innerHTML=`<div class="athbar"><p class="status" aria-live="polite"></p><button class="btn pri" id="cNew">Nuovo cliente</button></div>
  ${store.miss&&store.miss.length?`<p class="warn">Su questo dispositivo ci sono ${store.miss.length} clienti non ancora nel tuo spazio privato. <button class="btn sm" id="cImpLocal">Importali</button></p>`:''}
- ${store.list.length?`<div class="clist">${lst}</div>`:`<p class="empty">Nessun cliente ancora. Crea il primo (anche te stesso), oppure importa il backup dell'atlante qui sotto.</p>`}
+ ${getP()||prof==='_none'?`<p class="lead">Profilo: <b>${esc(getP()?getP().name:'Senza profilo')}</b> · <a href="#benvenuto">cambia profilo</a></p>`:`<p class="warn">Scegli prima un profilo nella <a href="#benvenuto">pagina di benvenuto</a>.</p>`}
+ ${vis().length?`<div class="clist">${lst}</div>`:`<p class="empty">Nessun cliente in questo profilo. Crea il primo (anche te stesso), oppure importa un backup qui sotto.</p>`}
  ${a?`<form id="cform" class="calc" autocomplete="off"><h3>Scheda di ${esc(a.name||'cliente')}</h3><div class="fgrid">
  <label>Nome<input id="cName" name="name" value="${esc(a.name||'')}" required></label>
  <label>Sport<select id="cSp" name="sp"><option value="">Altro / fitness</option>${Object.entries(SPORTS).map(([k,n])=>`<option value="${k}"${sp===k?' selected':''}>${n}</option>`).join('')}</select></label>
  <label>Sesso<select id="cSx" name="sx"><option value="M"${a.sx==='M'?' selected':''}>Uomo</option><option value="F"${a.sx==='F'?' selected':''}>Donna</option></select></label>
  <label>Età (anni)<input id="cAge" name="age" type="number" min="8" max="90" inputmode="numeric" value="${a.age||''}"></label>
  <label>Livello<select id="cLv" name="lv">${Object.entries(LVL).map(([k,v])=>`<option value="${k}"${a.lv===k?' selected':''}>${v}</option>`).join('')}</select></label>
- <label>Massa (kg)<input id="cBw" name="bw" type="number" step="0.1" inputmode="decimal" value="${a.bw||''}"></label></div>
+ <label>Massa (kg)<input id="cBw" name="bw" type="number" step="0.1" inputmode="decimal" value="${a.bw||''}"></label>
+ <label>Profilo<select id="cPr" name="pr"><option value="">Senza profilo</option>${store.prof.map(p=>`<option value="${esc(p.id)}"${a.pr===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label></div>
  <label style="margin-top:10px">Obiettivi e note<input id="cNote" name="note" value="${esc(a.note||'')}"></label>
  <div class="acts"><button class="btn pri" type="submit">Salva scheda</button><button class="btn ghost" type="button" id="cDel">Elimina cliente</button></div></form>`:''}
- <div class="sec"><h3>Backup e trasferimento</h3><p class="lead">Il backup contiene tutti i clienti con sedute, readiness e carico. Serve per spostare i dati su un altro dispositivo o per importare gli atleti già registrati nell'atlante.</p>
+ <div class="sec"><h3>Backup e trasferimento</h3><p class="lead">Il backup contiene tutti i profili e tutti i clienti con sedute, readiness e carico. Serve per spostare i dati su un altro dispositivo o per importare gli atleti già registrati nell'atlante.</p>
  <div class="acts"><button class="btn" id="bCopy">Copia backup</button><button class="btn" id="bSave">Salva file di backup</button><label class="btn ghost" style="flex-direction:row">Importa da file<input type="file" id="bFile" accept=".json,application/json,text/plain" hidden></label></div>
  <label style="margin-top:12px">Oppure incolla qui un backup (anche quello copiato dall'atlante)<textarea id="bTxt" placeholder='[{"id":"a…","name":"…"}]'></textarea></label>
  <div class="acts"><button class="btn pri" id="bImp">Importa backup incollato</button></div><p class="note" id="bMsg" aria-live="polite"></p></div>
@@ -502,13 +571,13 @@ function renderCli(){
  <li><b>iPhone (Safari):</b> apri questa pagina, tocca Condividi e poi «Aggiungi alla schermata Home».</li>
  <li><b>Android (Chrome):</b> apri il menu ⋮ e scegli «Aggiungi a schermata Home» o «Installa app».</li>
  <li>L'icona apre l'app a tutto schermo. ${store.mode==='db'?'I dati restano nel tuo spazio privato su Claude e li ritrovi su ogni dispositivo.':'I dati restano solo su questo telefono e funziona anche senza connessione: salva un backup ogni tanto (qui sopra) e usalo per passare a un altro telefono.'}</li></ul></div>
- <div class="sec"><h3>Fonti</h3><p class="lead">Le formule, le tabelle e le soglie dell'app vengono da questi studi (gli stessi dell'atlante).</p><ol class="bib">${order.map(k=>{const r=R[k];return `<li>${esc(r[0])} (${r[1]}). ${esc(r[2])}. <i>${esc(r[3])}</i>. ${r[4]?`<a href="https://pubmed.ncbi.nlm.nih.gov/${r[4]}/" target="_blank" rel="noopener">PubMed ${r[4]}</a>`:''}${r[5]?`${r[4]?' · ':''}<a href="https://doi.org/${esc(r[5])}" target="_blank" rel="noopener">DOI</a>`:''}</li>`}).join('')}</ol></div>`;
+ <div class="sec"><h3>Fonti</h3><p class="lead">Le formule, le tabelle e le soglie dell'app vengono da questi studi.</p><ol class="bib">${order.map(k=>{const r=R[k];return `<li>${esc(r[0])} (${r[1]}). ${esc(r[2])}. <i>${esc(r[3])}</i>. ${r[4]?`<a href="https://pubmed.ncbi.nlm.nih.gov/${r[4]}/" target="_blank" rel="noopener">PubMed ${r[4]}</a>`:''}${r[5]?`${r[4]?' · ':''}<a href="https://doi.org/${esc(r[5])}" target="_blank" rel="noopener">DOI</a>`:''}${!r[4]&&!r[5]&&r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">Scheda</a>`:''}</li>`}).join('')}</ol></div>`;
  box.querySelectorAll('.cli').forEach(b=>b.onclick=()=>selectA(b.dataset.id));
- $('cNew').onclick=()=>{const n={id:newId(),name:'Nuovo cliente',sp:'',sx:'M',age:null,lv:'A',ro:'',res:{},load:[],train:[],daily:[]};store.list.push(n);persist(n);selectA(n.id);const i=$('cName');if(i){i.focus();i.select()}};
+ $('cNew').onclick=()=>{if(!getP()&&prof!=='_none'){location.hash='#benvenuto';return}const n={id:newId(),pr:getP()?prof:'',name:'Nuovo cliente',sp:'',sx:'M',age:null,lv:'A',ro:'',res:{},load:[],train:[],daily:[]};store.list.push(n);persist(n);selectA(n.id);const i=$('cName');if(i){i.focus();i.select()}};
  if($('cImpLocal'))$('cImpLocal').onclick=()=>{store.miss.forEach(x=>{store.list.push(x);persist(x)});store.miss=[];refreshAll()};
- if(a){const f=$('cform');f.onsubmit=e=>{e.preventDefault();a.name=$('cName').value.trim()||'Senza nome';a.sp=$('cSp').value;a.sx=$('cSx').value;a.age=$('cAge').value?+$('cAge').value:null;a.lv=$('cLv').value;a.bw=$('cBw').value?+$('cBw').value:null;a.note=$('cNote').value;persist(a);refreshAll();toast('Scheda salvata')};
+ if(a){const f=$('cform');f.onsubmit=e=>{e.preventDefault();a.name=$('cName').value.trim()||'Senza nome';a.sp=$('cSp').value;a.sx=$('cSx').value;a.age=$('cAge').value?+$('cAge').value:null;a.lv=$('cLv').value;a.bw=$('cBw').value?+$('cBw').value:null;a.pr=$('cPr').value;a.note=$('cNote').value;persist(a);refreshAll();toast('Scheda salvata')};
   $('cDel').onclick=()=>{const b=$('cDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma: elimina '+(a.name||'cliente')+' e tutti i suoi dati';return}removeA(a.id);selA=null;refreshAll()}}
- const dump=()=>JSON.stringify(store.list.map(clean));
+ const dump=()=>JSON.stringify({app:'diario-preparatore',versione:2,profili:store.prof.map(clean),clienti:store.list.map(clean)});
  const msg=t=>{$('bMsg').textContent=t};
  $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(dump());msg('Backup copiato: incollalo nell\'altro dispositivo o in una nota.')}catch(e){$('bTxt').value=dump();$('bTxt').select();msg('Copia automatica non disponibile: il backup è nel riquadro, selezionato. Copialo a mano.')}};
  $('bSave').onclick=async()=>{const name='backup-diario-'+today()+'.json';const bytes=new TextEncoder().encode(dump());
@@ -516,19 +585,22 @@ function renderCli(){
    const u=URL.createObjectURL(new Blob([bytes],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg('Backup salvato.')}
   catch(e){msg(e&&e.code==='declined'?'Salvataggio annullato.':'Download non disponibile qui: usa «Copia backup».')}};
  const imp=txt=>{let arr;try{arr=JSON.parse(txt)}catch(e){msg('Il testo incollato non è un backup valido.');return}
-  if(!Array.isArray(arr))arr=arr&&Array.isArray(arr.list)?arr.list:[arr];
+  let pp=[];if(!Array.isArray(arr)){if(arr&&Array.isArray(arr.profili))pp=arr.profili;arr=arr&&Array.isArray(arr.clienti)?arr.clienti:arr&&Array.isArray(arr.list)?arr.list:[arr]}
+  pp.filter(p=>p&&typeof p.id==='string'&&/^[A-Za-z0-9_-]{1,60}$/.test(p.id)).forEach(p=>{const o={id:p.id,name:String(p.name||'Profilo'),ty:String(p.ty||'')};const i=store.prof.findIndex(y=>y.id===o.id);if(i>=0)store.prof[i]=o;else store.prof.push(o);persistP(o)});
+  const here=getP()?prof:'';
   arr=arr.filter(x=>x&&typeof x==='object'&&typeof x.id==='string'&&/^[A-Za-z0-9_-]{1,60}$/.test(x.id));
   if(!arr.length){msg('Nessun cliente trovato nel backup.');return}
-  let nw=0,up=0;arr.forEach(x=>{const o=clean(x);const i=store.list.findIndex(y=>y.id===o.id);if(i>=0){store.list[i]=o;up++}else{store.list.push(o);nw++}persist(o)});
+  let nw=0,up=0;arr.forEach(x=>{const o=clean(x);if(!pp.length&&!o.pr)o.pr=here;const i=store.list.findIndex(y=>y.id===o.id);if(i>=0){store.list[i]=o;up++}else{store.list.push(o);nw++}persist(o)});
   msg(`Importati ${nw} clienti nuovi${up?` e aggiornati ${up} già presenti`:''}.`);$('bTxt').value='';refreshAll()};
  $('bImp').onclick=()=>imp($('bTxt').value);
  $('bFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(imp)};
 }
 
 // ---- Navigazione ----
-const VIEWS=['readiness','seduta','carico','calcoli','clienti'];
-function show(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:(store.list.length?'readiness':'clienti');
- VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});
+const VIEWS=['benvenuto','readiness','seduta','carico','calcoli','clienti'];
+function show(){const h=location.hash.slice(1);const okP=!!getP()||(prof==='_none'&&orphans().length>0);
+ let v=VIEWS.includes(h)?h:(okP?'readiness':'benvenuto');if(!okP&&v!=='calcoli')v='benvenuto';
+ VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});$('cLab').hidden=v==='benvenuto'||v==='calcoli';
  document.querySelectorAll('nav.bar a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
 addEventListener('hashchange',show);
 
