@@ -162,6 +162,7 @@ details.gold dl{margin:4px 0}details.gold dt{font-size:13px;color:var(--mute);fo
 .tchart .tp{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}.tchart .tp.lo{fill:light-dark(#c0141b,#ff6b6b)}.tchart .tp.hi{fill:light-dark(#137333,#5fd38a)}.tchart .tp.base{fill:var(--mute)}
 .lg.band{display:inline-block;width:18px;height:10px;background:var(--mute);opacity:.3;border-radius:2px;margin-right:4px;vertical-align:middle}
 .fgrid.one{grid-template-columns:minmax(0,1fr)}input[type=date]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;box-sizing:border-box}.hero .hdate input{max-width:240px}
+.ncbox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;background:var(--pan);border-radius:18px;padding:30px 18px;margin:12px 0 20px;animation:fin .3s ease-out}.nct{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0}.btn.addcli{font:700 26px "Barlow Condensed",sans-serif;min-height:68px;width:100%;max-width:340px;border-radius:16px}.ncbox .note{margin:0}
 .gsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
 .gside{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:8px 10px;font-size:13px}.gside h4{margin:0 0 4px;font:700 16px "Barlow Condensed",sans-serif;color:var(--red)}.gside p{margin:6px 0 0;line-height:1.3}.gside p>span:first-child{display:block;color:var(--mute);font-weight:600;font-size:12px}.gside small{display:block;color:var(--mute);font-size:12px}.gside .ref{font-size:11px}.gside .gmine{margin-bottom:6px}
 .gside.wide{margin:8px 0 4px;background:var(--pan)}.gside.wide .gmine{background:var(--bg)}
@@ -213,7 +214,7 @@ body.onsed main{padding-bottom:80px}
 <section class="view" id="v-readiness" hidden aria-labelledby="h-r"><h2 id="h-r">Readiness</h2><p class="lead">Test rapidi del giorno confrontati con la linea di base del cliente.</p><div id="t-day"></div></section>
 <section class="view" id="v-seduta" hidden aria-labelledby="h-s"><h2 id="h-s">Seduta</h2><div id="t-tr"></div></section>
 <section class="view" id="v-carico" hidden aria-labelledby="h-c"><h2 id="h-c">Carico</h2><p class="lead">Carico interno con il metodo sRPE (RPE × minuti).</p><div id="t-car"></div></section>
-<section class="view" id="v-calcoli" hidden aria-labelledby="h-k"><h2 id="h-k">Calcolatori</h2><p class="lead">Non servono clienti: scegli il calcolatore, inserisci i valori e il risultato si aggiorna mentre scrivi.</p><label class="pick">Calcolatore<select id="kPick" aria-controls="t-calc"></select></label><div id="t-calc" style="margin-top:12px"></div></section>
+<section class="view" id="v-calcoli" hidden aria-labelledby="h-k"><h2 id="h-k">Calcolatori</h2><div id="kNcw"></div><p class="lead">Non servono clienti: scegli il calcolatore, inserisci i valori e il risultato si aggiorna mentre scrivi.</p><label class="pick">Calcolatore<select id="kPick" aria-controls="t-calc"></select></label><div id="t-calc" style="margin-top:12px"></div></section>
 <section class="view" id="v-clienti" hidden aria-labelledby="h-l"><h2 id="h-l">Clienti</h2><div id="t-cli"></div></section>
 </main>
 
@@ -337,10 +338,13 @@ const newId=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 let selA=null;try{selA=localStorage.getItem('diario-sel')}catch(e){}
 const getA=()=>vis().find(a=>a.id===selA)||null;
 function selectA(id){selA=id;dDraft=null;tDraft=null;try{localStorage.setItem('diario-sel',id)}catch(e){}refreshAll()}
-function refreshAll(){const v=vis();if(!getA()&&v.length)selA=v[0].id;renderSel();renderBen();renderOggi();renderLoad();renderDaily();renderTrain();renderCli();setStatus(STX[store.mode])}
+function refreshAll(){const v=vis();if(!getA()&&v.length)selA=v[0].id;renderSel();renderBen();renderOggi();renderLoad();renderDaily();renderTrain();renderCli();renderNcw();setStatus(STX[store.mode])}
 function renderSel(){const p=getP();$('pBtn').textContent=p?p.name:prof==='_none'?'Senza profilo':'Scegli profilo';const s=$('cSel');const v=vis();s.innerHTML=v.length?v.map(x=>`<option value="${esc(x.id)}"${x.id===selA?' selected':''}>${esc(x.name||'Senza nome')}</option>`).join(''):'<option value="">Nessun cliente</option>';s.disabled=!v.length}
 $('cSel').onchange=e=>selectA(e.target.value);
-const noClient=`<p class="empty">Nessun cliente in questo profilo. Aggiungilo nella sezione <a href="#clienti">Clienti</a> (anche te stesso): ogni dato si registra per cliente.</p>`;
+const noClient=`<div class="ncbox"><p class="nct">Nessun atleta in questo profilo</p><button type="button" class="btn pri addcli" data-newcli>+ Aggiungi atleta</button><p class="note">Puoi aggiungere anche te stesso: ogni dato si registra per cliente.</p></div>`;
+function newClient(){if(!getP()&&prof!=='_none'){location.hash='#benvenuto';return}const n={id:newId(),pr:getP()?prof:'',name:'Nuovo cliente',sp:'',sx:'M',age:null,lv:'A',ro:'',res:{},load:[],train:[],daily:[]};store.list.push(n);persist(n);selectA(n.id);if(location.hash!=='#clienti')location.hash='#clienti';setTimeout(()=>{const i=$('cName');if(i){i.focus();i.select();i.scrollIntoView?.({block:'center'})}},250);toast('Atleta creato: scrivi il nome e salva la scheda')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-newcli]');if(b){e.preventDefault();newClient()}});
+function renderNcw(){const w=$('kNcw');if(w)w.innerHTML=vis().length?'':noClient}
 
 // ---- Benvenuto e profili ----
 let pEdit=null;
@@ -919,7 +923,7 @@ function renderCli(){
  box.innerHTML=`<div class="athbar"><p class="status" aria-live="polite"></p><button class="btn pri" id="cNew">Nuovo cliente</button></div>
  ${store.miss&&store.miss.length?`<p class="warn">Su questo dispositivo ci sono ${store.miss.length} clienti non ancora nel tuo spazio privato. <button class="btn sm" id="cImpLocal">Importali</button></p>`:''}
  ${getP()||prof==='_none'?`<p class="lead">Profilo: <b>${esc(getP()?getP().name:'Senza profilo')}</b> · <a href="#benvenuto">cambia profilo</a></p>`:`<p class="warn">Scegli prima un profilo nella <a href="#benvenuto">pagina di benvenuto</a>.</p>`}
- ${vis().length?`<div class="clist">${lst}</div>`:`<p class="empty">Nessun cliente in questo profilo. Crea il primo (anche te stesso), oppure importa un backup qui sotto.</p>`}
+ ${vis().length?`<div class="clist">${lst}</div>`:`${noClient}<p class="note">Oppure importa un backup qui sotto.</p>`}
  ${a?`<form id="cform" class="calc" autocomplete="off"><h3>Scheda di ${esc(a.name||'cliente')}</h3><div class="fgrid">
  <label>Nome<input id="cName" name="name" value="${esc(a.name||'')}" required></label>
  <label>Sport<select id="cSp" name="sp"><option value="">Altro / fitness</option>${Object.entries(SPORTS).map(([k,n])=>`<option value="${k}"${sp===k?' selected':''}>${n}</option>`).join('')}</select></label>
@@ -945,7 +949,7 @@ function renderCli(){
  box.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{SET.theme=b.dataset.th;applySet();renderCli()});
  $('sBig').onchange=e=>{SET.big=e.target.checked;applySet()};
  if($('cPdf'))$('cPdf').onclick=()=>pdfReport(a,$('cPdf'));
- $('cNew').onclick=()=>{if(!getP()&&prof!=='_none'){location.hash='#benvenuto';return}const n={id:newId(),pr:getP()?prof:'',name:'Nuovo cliente',sp:'',sx:'M',age:null,lv:'A',ro:'',res:{},load:[],train:[],daily:[]};store.list.push(n);persist(n);selectA(n.id);const i=$('cName');if(i){i.focus();i.select()}};
+ $('cNew').onclick=newClient;
  if($('cImpLocal'))$('cImpLocal').onclick=()=>{store.miss.forEach(x=>{store.list.push(x);persist(x)});store.miss=[];refreshAll()};
  if(a){const f=$('cform');f.onsubmit=e=>{e.preventDefault();a.name=$('cName').value.trim()||'Senza nome';a.sp=$('cSp').value;a.sx=$('cSx').value;a.age=$('cAge').value?+$('cAge').value:null;a.lv=$('cLv').value;a.bw=$('cBw').value?+$('cBw').value:null;a.pr=$('cPr').value;a.note=$('cNote').value;persist(a);refreshAll();toast('Scheda salvata')};
   $('cDel').onclick=()=>{const b=$('cDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma: elimina '+(a.name||'cliente')+' e tutti i suoi dati';return}removeA(a.id);selA=null;refreshAll()}}
