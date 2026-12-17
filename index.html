@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Diario del preparatore</title>
-<meta name="claude:search" content="App per telefono per registrare gli allenamenti propri e dei clienti: diario delle sedute con esercizi, serie e carichi, readiness giornaliera (benessere, CMJ, drop jump, VBT, sprint), monitoraggio del carico con sRPE, ACWR e monotonia, e calcolatori di 1RM, frequenza cardiaca, Yo-Yo, 30-15 IFT e indici di salto. Ogni formula riporta la fonte scientifica. Interfaccia rossa da pista d'atletica con barra di navigazione in basso, come un'app di allenamento.">
+<meta name="claude:search" content="App per telefono per registrare gli allenamenti propri e degli atleti: diario delle sedute con esercizi, serie e carichi, readiness giornaliera (benessere, CMJ, drop jump, VBT, sprint), monitoraggio del carico con sRPE, ACWR e monotonia, e calcolatori di 1RM, frequenza cardiaca, Yo-Yo, 30-15 IFT e indici di salto. Ogni formula riporta la fonte scientifica. Interfaccia rossa da pista d'atletica con barra di navigazione in basso, come un'app di allenamento.">
 <meta name="theme-color" content="#c13e28">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -32,8 +32,8 @@ a{color:inherit}
 #cSel{font:700 18px Barlow,sans-serif;min-height:44px;background:#fff;color:#16171a;border:0;border-radius:6px;padding:6px 10px;width:auto;max-width:100%}
 main{max-width:1100px;margin-inline:auto;padding:18px max(16px,env(safe-area-inset-left)) 28px}
 .view>p.lead:first-of-type{margin-top:0}
-nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:light-dark(var(--ink),#000);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
-nav.bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;color:light-dark(var(--bg),#ecebe8);text-decoration:none;font:600 13px Barlow,sans-serif;opacity:.72}
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:light-dark(var(--ink),#000);border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.1fr) minmax(0,1.35fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,.85fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;color:light-dark(var(--bg),#ecebe8);text-decoration:none;font:600 clamp(10.5px,3.05vw,13px) Barlow,sans-serif;letter-spacing:-.01em;white-space:nowrap;opacity:.72}
 nav.bar a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.bar a[aria-current=page]{opacity:1;color:var(--sig);box-shadow:inset 0 4px 0 var(--sig)}
 nav.bar a:focus-visible{outline:3px solid var(--sig);outline-offset:-3px}
@@ -163,6 +163,7 @@ details.gold dl{margin:4px 0}details.gold dt{font-size:13px;color:var(--mute);fo
 .lg.band{display:inline-block;width:18px;height:10px;background:var(--mute);opacity:.3;border-radius:2px;margin-right:4px;vertical-align:middle}
 .fgrid.one{grid-template-columns:minmax(0,1fr)}input[type=date]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;box-sizing:border-box}.hero .hdate input{max-width:240px}
 .ncbox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;background:var(--pan);border-radius:18px;padding:30px 18px;margin:12px 0 20px;animation:fin .3s ease-out}.nct{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0}.btn.addcli{font:700 26px "Barlow Condensed",sans-serif;min-height:68px;width:100%;max-width:340px;border-radius:16px}.ncbox .note{margin:0}
+.cli.addtile{border-style:dashed;color:var(--red);font-weight:700;justify-content:center;text-align:center}
 .gsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
 .gside{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:8px 10px;font-size:13px}.gside h4{margin:0 0 4px;font:700 16px "Barlow Condensed",sans-serif;color:var(--red)}.gside p{margin:6px 0 0;line-height:1.3}.gside p>span:first-child{display:block;color:var(--mute);font-weight:600;font-size:12px}.gside small{display:block;color:var(--mute);font-size:12px}.gside .ref{font-size:11px}.gside .gmine{margin-bottom:6px}
 .gside.wide{margin:8px 0 4px;background:var(--pan)}.gside.wide .gmine{background:var(--bg)}
@@ -205,26 +206,26 @@ body.onsed main{padding-bottom:80px}
 <body>
 <header class="top"><div class="in">
 <h1>Diario <span>del preparatore</span></h1>
-<div class="hp"><a class="prof" href="#benvenuto" id="pBtn" aria-label="Cambia profilo">Profilo</a><label class="inl" style="color:#fff" id="cLab">Cliente <select id="cSel" aria-label="Cliente attivo"></select></label></div>
+<div class="hp"><a class="prof" href="#benvenuto" id="pBtn" aria-label="Cambia profilo">Profilo</a><label class="inl" style="color:#fff" id="cLab">Atleta <select id="cSel" aria-label="Atleta attivo"></select></label></div>
 </div></header>
 
 <main>
 <section class="view" id="v-benvenuto" hidden aria-labelledby="h-b"><div id="t-ben"></div></section>
 <section class="view" id="v-oggi" hidden aria-labelledby="h-o"><h2 id="h-o">Oggi</h2><div id="t-oggi"></div></section>
-<section class="view" id="v-readiness" hidden aria-labelledby="h-r"><h2 id="h-r">Readiness</h2><p class="lead">Test rapidi del giorno confrontati con la linea di base del cliente.</p><div id="t-day"></div></section>
-<section class="view" id="v-seduta" hidden aria-labelledby="h-s"><h2 id="h-s">Seduta</h2><div id="t-tr"></div></section>
+<section class="view" id="v-readiness" hidden aria-labelledby="h-r"><h2 id="h-r">Readiness</h2><p class="lead">Test rapidi del giorno confrontati con la linea di base dell'atleta.</p><div id="t-day"></div></section>
+<section class="view" id="v-seduta" hidden aria-labelledby="h-s"><h2 id="h-s">Allenamento</h2><div id="t-tr"></div></section>
 <section class="view" id="v-carico" hidden aria-labelledby="h-c"><h2 id="h-c">Carico</h2><p class="lead">Carico interno con il metodo sRPE (RPE × minuti).</p><div id="t-car"></div></section>
-<section class="view" id="v-calcoli" hidden aria-labelledby="h-k"><h2 id="h-k">Calcolatori</h2><div id="kNcw"></div><p class="lead">Non servono clienti: scegli il calcolatore, inserisci i valori e il risultato si aggiorna mentre scrivi.</p><label class="pick">Calcolatore<select id="kPick" aria-controls="t-calc"></select></label><div id="t-calc" style="margin-top:12px"></div></section>
-<section class="view" id="v-clienti" hidden aria-labelledby="h-l"><h2 id="h-l">Clienti</h2><div id="t-cli"></div></section>
+<section class="view" id="v-calcoli" hidden aria-labelledby="h-k"><h2 id="h-k">Calcolatori</h2><div id="kNcw"></div><p class="lead">Non servono atleti: scegli il calcolatore, inserisci i valori e il risultato si aggiorna mentre scrivi.</p><label class="pick">Calcolatore<select id="kPick" aria-controls="t-calc"></select></label><div id="t-calc" style="margin-top:12px"></div></section>
+<section class="view" id="v-clienti" hidden aria-labelledby="h-l"><h2 id="h-l">Atleti</h2><div id="t-cli"></div></section>
 </main>
 
 <nav class="bar" aria-label="Sezioni">
 <a href="#oggi" data-v="oggi"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>Oggi</a>
 <a href="#readiness" data-v="readiness"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Readiness</a>
-<a href="#seduta" data-v="seduta"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Seduta</a>
+<a href="#seduta" data-v="seduta"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Allenamento</a>
 <a href="#carico" data-v="carico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Carico</a>
 <a href="#calcoli" data-v="calcoli"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Calcoli</a>
-<a href="#clienti" data-v="clienti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.3 3.3 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg>Clienti</a>
+<a href="#clienti" data-v="clienti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.3 3.3 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg>Atleti</a>
 </nav>
 
 <script>
@@ -314,7 +315,7 @@ const LKEY='diario-clienti';
 const readLocal=()=>{try{return JSON.parse(localStorage.getItem(LKEY)||'[]')}catch(e){return[]}};
 const writeLocal=()=>{try{localStorage.setItem(LKEY,JSON.stringify(store.list))}catch(e){}};
 const clean=a=>JSON.parse(JSON.stringify(a));
-const STX={db:'Dati salvati nel tuo spazio privato: li vedi solo tu, da qualsiasi dispositivo.',local:'Dati salvati solo su questo dispositivo: fai un backup ogni tanto dalla sezione Clienti.'};
+const STX={db:'Dati salvati nel tuo spazio privato: li vedi solo tu, da qualsiasi dispositivo.',local:'Dati salvati solo su questo dispositivo: fai un backup ogni tanto dalla sezione Atleti.'};
 function persist(a){if(store.mode==='db'){const id=a.id;const p=(store.q[id]||Promise.resolve()).then(()=>store.col.doc(id).set(clean(a))).catch(()=>setStatus('Salvataggio non riuscito: riprova.'));store.q[id]=p;}writeLocal()}
 function removeA(id){store.list=store.list.filter(x=>x.id!==id);if(store.mode==='db'){store.col.doc(id).delete().catch(()=>{})}writeLocal()}
 function setStatus(t){document.querySelectorAll('.status').forEach(e=>e.textContent=t)}
@@ -339,10 +340,10 @@ let selA=null;try{selA=localStorage.getItem('diario-sel')}catch(e){}
 const getA=()=>vis().find(a=>a.id===selA)||null;
 function selectA(id){selA=id;dDraft=null;tDraft=null;try{localStorage.setItem('diario-sel',id)}catch(e){}refreshAll()}
 function refreshAll(){const v=vis();if(!getA()&&v.length)selA=v[0].id;renderSel();renderBen();renderOggi();renderLoad();renderDaily();renderTrain();renderCli();renderNcw();setStatus(STX[store.mode])}
-function renderSel(){const p=getP();$('pBtn').textContent=p?p.name:prof==='_none'?'Senza profilo':'Scegli profilo';const s=$('cSel');const v=vis();s.innerHTML=v.length?v.map(x=>`<option value="${esc(x.id)}"${x.id===selA?' selected':''}>${esc(x.name||'Senza nome')}</option>`).join(''):'<option value="">Nessun cliente</option>';s.disabled=!v.length}
+function renderSel(){const p=getP();$('pBtn').textContent=p?p.name:prof==='_none'?'Senza profilo':'Scegli profilo';const s=$('cSel');const v=vis();s.innerHTML=v.length?v.map(x=>`<option value="${esc(x.id)}"${x.id===selA?' selected':''}>${esc(x.name||'Senza nome')}</option>`).join(''):'<option value="">Nessun atleta</option>';s.disabled=!v.length}
 $('cSel').onchange=e=>selectA(e.target.value);
-const noClient=`<div class="ncbox"><p class="nct">Nessun atleta in questo profilo</p><button type="button" class="btn pri addcli" data-newcli>+ Aggiungi atleta</button><p class="note">Puoi aggiungere anche te stesso: ogni dato si registra per cliente.</p></div>`;
-function newClient(){if(!getP()&&prof!=='_none'){location.hash='#benvenuto';return}const n={id:newId(),pr:getP()?prof:'',name:'Nuovo cliente',sp:'',sx:'M',age:null,lv:'A',ro:'',res:{},load:[],train:[],daily:[]};store.list.push(n);persist(n);selectA(n.id);if(location.hash!=='#clienti')location.hash='#clienti';setTimeout(()=>{const i=$('cName');if(i){i.focus();i.select();i.scrollIntoView?.({block:'center'})}},250);toast('Atleta creato: scrivi il nome e salva la scheda')}
+const noClient=`<div class="ncbox"><p class="nct">Nessun atleta in questo profilo</p><button type="button" class="btn pri addcli" data-newcli>+ Aggiungi atleta</button><p class="note">Puoi aggiungere anche te stesso: ogni dato si registra per atleta.</p></div>`;
+function newClient(){if(!getP()&&prof!=='_none'){location.hash='#benvenuto';return}const n={id:newId(),pr:getP()?prof:'',name:'Nuovo atleta',sp:'',sx:'M',age:null,lv:'A',ro:'',res:{},load:[],train:[],daily:[]};store.list.push(n);persist(n);selectA(n.id);if(location.hash!=='#clienti')location.hash='#clienti';setTimeout(()=>{const i=$('cName');if(i){i.focus();i.select();i.scrollIntoView?.({block:'center'})}},250);toast('Atleta creato: scrivi il nome e salva la scheda')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-newcli]');if(b){e.preventDefault();newClient()}});
 function renderNcw(){const w=$('kNcw');if(w)w.innerHTML=vis().length?'':noClient}
 
@@ -692,7 +693,7 @@ function renderLoad(){
  const box=$('t-car');if(!box)return;const a=getA();
  if(!a){box.innerHTML=noClient;return}
  const names=vbtNames(a);if(lView&&!names.some(([k])=>k===lView))lView='';
- const sel=`<label class="vsel">Cosa vuoi vedere<select id="lView"><option value="">Carico della seduta (sRPE)</option>${names.map(([k,n])=>`<option value="${esc(k)}"${k===lView?' selected':''}>${esc(n)} · velocità (VBT)</option>`).join('')}</select></label>${names.length?'':'<p class="note">Gli esercizi compaiono qui quando registri la velocità con il tasto VBT in «Seduta».</p>'}`;
+ const sel=`<label class="vsel">Cosa vuoi vedere<select id="lView"><option value="">Carico della seduta (sRPE)</option>${names.map(([k,n])=>`<option value="${esc(k)}"${k===lView?' selected':''}>${esc(n)} · velocità (VBT)</option>`).join('')}</select></label>${names.length?'':'<p class="note">Gli esercizi compaiono qui quando registri la velocità con il tasto VBT in «Allenamento».</p>'}`;
  const end=today();let html,chart,zt;
  if(!lView){
   const k=wk(a,end);const ss=(a.load||[]).slice().sort((x,y)=>y.d.localeCompare(x.d));const weeks=[0,1,2,3,4,5,6,7].map(i=>{const e=addD(end,-7*i);return{e,...wk(a,e)}});
@@ -701,8 +702,8 @@ function renderLoad(){
   <div class="smk"><div><span>Monotonia</span><b>${k.mono!=null?nf(k.mono,2):'—'}</b></div><div><span>Strain</span><b>${k.strain!=null?Math.round(k.strain):'—'}</b></div></div>
   <details class="drop"><summary>Grafico del carico</summary><div class="chartbox"><h3 class="ctit">Carico settimanale (UA)</h3>${chart(false)}${zoomBtn}</div></details>
   <details class="drop"><summary>Tabella del carico</summary>${tbl(['Settimana fino al','Carico (UA)','Monotonia','Strain','ACWR'],weeks.map(w=>`<tr><td data-l="Settimana">${w.e.slice(8)}/${w.e.slice(5,7)}/${w.e.slice(0,4)}</td><td class="v" data-l="Carico">${Math.round(w.sum)}</td><td data-l="Monotonia">${w.mono!=null?nf(w.mono,2):'—'}</td><td data-l="Strain">${w.strain!=null?Math.round(w.strain):'—'}</td><td class="st ${acC(w.acwr)}" data-l="ACWR">${w.acwr!=null?nf(w.acwr,2):'—'}</td></tr>`),'wk')}
-  <h3 style="margin-top:16px">Sedute</h3>${ss.length?tbl(['Data','Minuti','RPE','sRPE (UA)',''],ss.slice(0,40).map(s=>`<tr><td data-l="Data">${s.d.slice(8)}/${s.d.slice(5,7)}/${s.d.slice(0,4)}</td><td data-l="Minuti">${s.m}</td><td data-l="RPE">${nf(s.r,dec(s.r))}</td><td class="v" data-l="sRPE">${Math.round(s.m*s.r)}</td><td>${String(s.t).startsWith('tr-')?'':`<button class="btn ghost sm" data-del="${esc(s.t)}">Elimina</button>`}</td></tr>`)):'<p class="empty">Nessuna seduta registrata: le sedute salvate in «Seduta» entrano qui da sole.</p>'}</details>
-  <details class="method"><summary>Come si calcola e fonti</summary><ul><li>Carico della seduta = RPE × minuti (sRPE), con l'RPE chiesto circa 30 minuti dopo la fine. Ogni seduta salvata in «Seduta» entra qui. <span class="ref">${cite('foster2001')}</span></li><li>Colori dell'ACWR: nero dentro la fascia 0,8–1,3, rosso fuori. La fascia è quella indicata da Gabbett; il colore è una scelta di impostazione.</li>
+  <h3 style="margin-top:16px">Sedute</h3>${ss.length?tbl(['Data','Minuti','RPE','sRPE (UA)',''],ss.slice(0,40).map(s=>`<tr><td data-l="Data">${s.d.slice(8)}/${s.d.slice(5,7)}/${s.d.slice(0,4)}</td><td data-l="Minuti">${s.m}</td><td data-l="RPE">${nf(s.r,dec(s.r))}</td><td class="v" data-l="sRPE">${Math.round(s.m*s.r)}</td><td>${String(s.t).startsWith('tr-')?'':`<button class="btn ghost sm" data-del="${esc(s.t)}">Elimina</button>`}</td></tr>`)):'<p class="empty">Nessuna seduta registrata: le sedute salvate in «Allenamento» entrano qui da sole.</p>'}</details>
+  <details class="method"><summary>Come si calcola e fonti</summary><ul><li>Carico della seduta = RPE × minuti (sRPE), con l'RPE chiesto circa 30 minuti dopo la fine. Ogni seduta salvata in «Allenamento» entra qui. <span class="ref">${cite('foster2001')}</span></li><li>Colori dell'ACWR: nero dentro la fascia 0,8–1,3, rosso fuori. La fascia è quella indicata da Gabbett; il colore è una scelta di impostazione.</li>
   <li>Monotonia = media dei carichi giornalieri della settimana / deviazione standard (giorni di riposo = 0); strain = carico settimanale × monotonia. <span class="ref">${cite('foster1998')}</span></li>
   <li>ACWR = carico della settimana (acuto) / media delle ultime 4 settimane (cronico). Nel rugby league un ACWR ≥ 2,11 si associava a un rischio di infortunio del 16,7 %. <span class="ref">${cite('hulin2016')}</span></li>
   <li>Fascia 0,8–1,3 indicata come «sweet spot», ≥ 1,5 come zona di pericolo. <span class="ref">${cite('gabbett2016')}</span></li>
@@ -716,7 +717,7 @@ function renderLoad(){
   <div><span>${hasRm?'Rispetto alla seduta prima':'Perdita di velocità media'}</span>${hasRm?`<b class="st ${chC}">${ch!=null?(ch>0?'+':'')+nf(ch,1)+'<small> %</small>':'—'}</b><small>${ch!=null?(chC==='hi'?'in crescita':chC==='lo'?'in calo':'stabile'):'serve una seconda seduta'}</small>`:`<b class="st ${last.vl!=null&&last.vl>20?'lo':'ok'}">${last.vl!=null?nf(last.vl,0)+'<small> %</small>':'—'}</b>`}</div></div>
   <details class="drop"><summary>Grafico dell'esercizio</summary><div class="chartbox"><h3 class="ctit">${esc(zt)}</h3>${chart(false)}${zoomBtn}</div></details>
   <details class="drop"><summary>Tabella dell'esercizio</summary>${tbl(['Data','Serie','kg','m/s','Perdita vel.','1RM stim.'],h.slice(-15).reverse().map(x=>`<tr><td data-l="Data"><b>${x.d.slice(8)}/${x.d.slice(5,7)}/${x.d.slice(0,4)}</b></td><td data-l="Serie">${x.n}</td><td data-l="kg">${x.kg?nf(x.kg,dec(x.kg)):'—'}</td><td class="v" data-l="Velocità">${nf(x.v,2)}</td><td class="st ${x.vl==null?'':x.vl>20?'lo':'ok'}" data-l="Perdita">${x.vl!=null?nf(x.vl,0)+' %':'—'}</td><td data-l="1RM">${x.rm?nf(x.rm,1)+' kg':'—'}</td></tr>`),'wk')}</details>
-  <details class="method"><summary>Come si calcola e fonti</summary><ul><li>Dati presi dalle serie con VBT registrate in «Seduta». Velocità media = la più alta tra le serie fatte al carico più alto della seduta.</li>
+  <details class="method"><summary>Come si calcola e fonti</summary><ul><li>Dati presi dalle serie con VBT registrate in «Allenamento». Velocità media = la più alta tra le serie fatte al carico più alto della seduta.</li>
   <li>1RM stimato = media delle stime delle serie sopra il 60 % 1RM: squat con la tabella di Sánchez-Medina 2017, panca con l'equazione di Marques 2025, stacco con l'equazione di Benavides-Ubric 2020. Per gli altri esercizi l'app mostra solo la velocità. <span class="ref">${cite('sanchezmedina2017 marques2025 benavides2020').replace(/<br>/g,' · ')}</span></li>
   <li>Colori: verde se l'1RM stimato sale di almeno il 2 % rispetto alla seduta prima, rosso se scende di almeno il 2 %, nero in mezzo (soglia del 2 %: scelta di impostazione). Perdita di velocità in rosso sopra il 20 % (soglia da Pareja-Blanco 2017, colore come scelta di impostazione). <span class="ref">${cite('pareja2017')}</span></li></ul></details>`;
  }
@@ -758,7 +759,7 @@ const GOLD={
   no:'RSI = altezza del salto (m) / tempo di contatto (s). Confronta solo valori presi dalla stessa altezza del box.'}
 };
 function goldMine(k,a){const bw=+a.bw;const out=[];
- if(k==='sq'||k==='bp'||k==='dl'){const r=rmNear(a,today(),k);if(r)out.push(`1RM del giorno (Readiness ${r.d.slice(8)}/${r.d.slice(5,7)}): <b>${nf(r.v,1)} kg</b>${bw>0?` = <b>${nf(r.v/bw,2)} × peso corporeo</b>${k==='sq'?` <span class="st ${r.v/bw>=2?'hi':'ok'}">${r.v/bw>=2?'sopra':'sotto'} la soglia di 2,0</span>`:''}`:' · scrivi la massa nella scheda cliente per la forza relativa'}`)}
+ if(k==='sq'||k==='bp'||k==='dl'){const r=rmNear(a,today(),k);if(r)out.push(`1RM del giorno (Readiness ${r.d.slice(8)}/${r.d.slice(5,7)}): <b>${nf(r.v,1)} kg</b>${bw>0?` = <b>${nf(r.v/bw,2)} × peso corporeo</b>${k==='sq'?` <span class="st ${r.v/bw>=2?'hi':'ok'}">${r.v/bw>=2?'sopra':'sotto'} la soglia di 2,0</span>`:''}`:' · scrivi la massa nella scheda atleta per la forza relativa'}`)}
  if(k==='cmj'){const e=(a.daily||[]).filter(x=>metrics(x,a).cmj!=null).sort((x,y)=>y.d.localeCompare(x.d))[0];if(e){const h=metrics(e,a).cmj;const g=a.sx==='F'?[27,6]:[36,7];
   out.push(`Il tuo ultimo CMJ medio (${e.d.slice(8)}/${e.d.slice(5,7)}): <b>${nf(h,1)} cm</b> · media NCAA ${a.sx==='F'?'donne':'uomini'} ${g[0]} cm`);
   if(bw>0){const p=60.7*h+45.3*bw-2055;if(p>0)out.push(`Potenza di picco stimata (Sayers): <b>${Math.round(p)} W = ${nf(p/bw,1)} W/kg</b> <span class="note">stima, errore ampio</span>`)}}}
@@ -789,7 +790,7 @@ function renderRTrend(){const box=$('rTrend');if(!box)return;const a=getA();if(!
  box.innerHTML=`<details class="drop" id="rDrop"${rOpen?' open':''}><summary>Grafico dell'andamento · ${esc(I[1])}</summary><div class="chartbox"><h3 class="ctit">${esc(t)} nel tempo</h3>${tSel==='all'?'<p class="note" style="margin:0 0 6px">Scegli un test qui sopra per vedere il suo andamento.</p>':''}${rTrendChart(a,k,false)}<button type="button" class="zoom" id="rZoom" aria-label="Ingrandisci il grafico"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div></details>`;
  $('rDrop').ontoggle=e=>{rOpen=e.target.open};
  $('rZoom').onclick=()=>openZoom(t+' · '+(a.name||''),big=>rTrendChart(a,k,big))}
-// Versione compatta dei riferimenti, sempre visibile (accanto all'1RM in Readiness e sopra le serie in Seduta)
+// Versione compatta dei riferimenti, sempre visibile (accanto all'1RM in Readiness e sopra le serie in Allenamento)
 const GOLDEX=[['sq','Back squat'],['bp','Panca piana'],['dl','Stacco da terra'],['cmj','CMJ'],['dj','Drop jump']];
 function goldCompact(k,mine,wide){const G=GOLD[k];if(!G)return '';
  return `<aside class="gside${wide?' wide':''}"><h4>Valori di riferimento</h4>${(mine||[]).length?`<div class="gmine">${mine.map(x=>`<p>${x}</p>`).join('')}</div>`:''}${G.rows.map(([l,v,n,r])=>`<p><span>${l}</span><b>${v}</b>${n?`<small>${n}</small>`:''} <span class="ref">${cite(r).replace(/<br>/g,' ')}</span></p>`).join('')}${G.no?`<p class="note">${G.no}${k==='cmj'?` <span class="ref">${cite('tessier2013').replace(/<br>/g,' ')}</span>`:''}</p>`:''}</aside>`}
@@ -920,11 +921,11 @@ function renderCli(){
  const box=$('t-cli');const a=getA();
  const lst=vis().map(x=>{const n=(x.train||[]).length,last=(x.train||[]).map(s=>s.d).sort().pop();return `<button class="cli" data-id="${esc(x.id)}" aria-pressed="${x.id===selA}">${esc(x.name||'Senza nome')}<small>${esc(SPORTS[x.sp]||x.spt||'')}${n?` · ${n} sedute · ultima ${last.slice(8)}/${last.slice(5,7)}`:''}</small></button>`}).join('');
  const sp=a?a.sp:'';
- box.innerHTML=`<div class="athbar"><p class="status" aria-live="polite"></p><button class="btn pri" id="cNew">Nuovo cliente</button></div>
- ${store.miss&&store.miss.length?`<p class="warn">Su questo dispositivo ci sono ${store.miss.length} clienti non ancora nel tuo spazio privato. <button class="btn sm" id="cImpLocal">Importali</button></p>`:''}
+ box.innerHTML=`<div class="athbar"><p class="status" aria-live="polite"></p></div>
+ ${store.miss&&store.miss.length?`<p class="warn">Su questo dispositivo ci sono ${store.miss.length} atleti non ancora nel tuo spazio privato. <button class="btn sm" id="cImpLocal">Importali</button></p>`:''}
  ${getP()||prof==='_none'?`<p class="lead">Profilo: <b>${esc(getP()?getP().name:'Senza profilo')}</b> · <a href="#benvenuto">cambia profilo</a></p>`:`<p class="warn">Scegli prima un profilo nella <a href="#benvenuto">pagina di benvenuto</a>.</p>`}
- ${vis().length?`<div class="clist">${lst}</div>`:`${noClient}<p class="note">Oppure importa un backup qui sotto.</p>`}
- ${a?`<form id="cform" class="calc" autocomplete="off"><h3>Scheda di ${esc(a.name||'cliente')}</h3><div class="fgrid">
+ ${vis().length?`<div class="clist">${lst}<button type="button" class="cli addtile" data-newcli>+ Aggiungi atleta</button></div>`:`${noClient}<p class="note">Oppure importa un backup qui sotto.</p>`}
+ ${a?`<form id="cform" class="calc" autocomplete="off"><h3>Scheda di ${esc(a.name||'atleta')}</h3><div class="fgrid">
  <label>Nome<input id="cName" name="name" value="${esc(a.name||'')}" required></label>
  <label>Sport<select id="cSp" name="sp"><option value="">Altro / fitness</option>${Object.entries(SPORTS).map(([k,n])=>`<option value="${k}"${sp===k?' selected':''}>${n}</option>`).join('')}</select></label>
  <label>Sesso<select id="cSx" name="sx"><option value="M"${a.sx==='M'?' selected':''}>Uomo</option><option value="F"${a.sx==='F'?' selected':''}>Donna</option></select></label>
@@ -933,10 +934,10 @@ function renderCli(){
  <label>Massa (kg)<input id="cBw" name="bw" type="number" step="0.1" inputmode="decimal" value="${a.bw||''}"></label>
  <label>Profilo<select id="cPr" name="pr"><option value="">Senza profilo</option>${store.prof.map(p=>`<option value="${esc(p.id)}"${a.pr===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label></div>
  <label style="margin-top:10px">Obiettivi e note<input id="cNote" name="note" value="${esc(a.note||'')}"></label>
- <div class="acts"><button class="btn pri" type="submit">Salva scheda</button><button class="btn" type="button" id="cPdf">Report PDF</button><button class="btn ghost" type="button" id="cDel">Elimina cliente</button></div></form>`:''}
+ <div class="acts"><button class="btn pri" type="submit">Salva scheda</button><button class="btn" type="button" id="cPdf">Report PDF</button><button class="btn ghost" type="button" id="cDel">Elimina atleta</button></div></form>`:''}
  <div class="sec"><h3>Impostazioni</h3><div class="setg"><span class="setl">Tema</span><div class="seg" role="group" aria-label="Tema">${[['','Automatico'],['light','Chiaro'],['dark','Scuro']].map(([v,l])=>`<button type="button" class="segb" data-th="${v}" aria-pressed="${SET.theme===v}">${l}</button>`).join('')}</div>
  <label class="inl tgl"><input type="checkbox" id="sBig"${SET.big?' checked':''}> Caratteri grandi (per la palestra)</label></div></div>
- <div class="sec" id="bkSec"><h3>Backup e trasferimento</h3><p class="lead">Il backup contiene tutti i profili e tutti i clienti con sedute, readiness e carico. Serve per spostare i dati su un altro dispositivo o per importare gli atleti già registrati nell'atlante.</p>
+ <div class="sec" id="bkSec"><h3>Backup e trasferimento</h3><p class="lead">Il backup contiene tutti i profili e tutti gli atleti con sedute, readiness e carico. Serve per spostare i dati su un altro dispositivo o per importare gli atleti già registrati nell'atlante.</p>
  <div class="acts"><button class="btn" id="bCopy">Copia backup</button><button class="btn" id="bSave">Salva file di backup</button><label class="btn ghost" style="flex-direction:row">Importa da file<input type="file" id="bFile" accept=".json,application/json,text/plain" hidden></label></div>
  <label style="margin-top:12px">Oppure incolla qui un backup (anche quello copiato dall'atlante)<textarea id="bTxt" placeholder='[{"id":"a…","name":"…"}]'></textarea></label>
  <div class="acts"><button class="btn pri" id="bImp">Importa backup incollato</button></div><p class="note" id="bMsg" aria-live="polite"></p></div>
@@ -949,10 +950,10 @@ function renderCli(){
  box.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{SET.theme=b.dataset.th;applySet();renderCli()});
  $('sBig').onchange=e=>{SET.big=e.target.checked;applySet()};
  if($('cPdf'))$('cPdf').onclick=()=>pdfReport(a,$('cPdf'));
- $('cNew').onclick=newClient;
+ 
  if($('cImpLocal'))$('cImpLocal').onclick=()=>{store.miss.forEach(x=>{store.list.push(x);persist(x)});store.miss=[];refreshAll()};
  if(a){const f=$('cform');f.onsubmit=e=>{e.preventDefault();a.name=$('cName').value.trim()||'Senza nome';a.sp=$('cSp').value;a.sx=$('cSx').value;a.age=$('cAge').value?+$('cAge').value:null;a.lv=$('cLv').value;a.bw=$('cBw').value?+$('cBw').value:null;a.pr=$('cPr').value;a.note=$('cNote').value;persist(a);refreshAll();toast('Scheda salvata')};
-  $('cDel').onclick=()=>{const b=$('cDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma: elimina '+(a.name||'cliente')+' e tutti i suoi dati';return}removeA(a.id);selA=null;refreshAll()}}
+  $('cDel').onclick=()=>{const b=$('cDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma: elimina '+(a.name||'atleta')+' e tutti i suoi dati';return}removeA(a.id);selA=null;refreshAll()}}
  const dump=()=>JSON.stringify({app:'diario-preparatore',versione:2,profili:store.prof.map(clean),clienti:store.list.map(clean)});
  const msg=t=>{$('bMsg').textContent=t};
  $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(dump());markBk();renderOggi();msg('Backup copiato: incollalo nell\'altro dispositivo o in una nota.')}catch(e){$('bTxt').value=dump();$('bTxt').select();msg('Copia automatica non disponibile: il backup è nel riquadro, selezionato. Copialo a mano.')}};
@@ -965,9 +966,9 @@ function renderCli(){
   pp.filter(p=>p&&typeof p.id==='string'&&/^[A-Za-z0-9_-]{1,60}$/.test(p.id)).forEach(p=>{const o={id:p.id,name:String(p.name||'Profilo'),ty:String(p.ty||'')};const i=store.prof.findIndex(y=>y.id===o.id);if(i>=0)store.prof[i]=o;else store.prof.push(o);persistP(o)});
   const here=getP()?prof:'';
   arr=arr.filter(x=>x&&typeof x==='object'&&typeof x.id==='string'&&/^[A-Za-z0-9_-]{1,60}$/.test(x.id));
-  if(!arr.length){msg('Nessun cliente trovato nel backup.');return}
+  if(!arr.length){msg('Nessun atleta trovato nel backup.');return}
   let nw=0,up=0;arr.forEach(x=>{const o=clean(x);if(!pp.length&&!o.pr)o.pr=here;const i=store.list.findIndex(y=>y.id===o.id);if(i>=0){store.list[i]=o;up++}else{store.list.push(o);nw++}persist(o)});
-  msg(`Importati ${nw} clienti nuovi${up?` e aggiornati ${up} già presenti`:''}.`);$('bTxt').value='';refreshAll()};
+  msg(`Importati ${nw} atleti nuovi${up?` e aggiornati ${up} già presenti`:''}.`);$('bTxt').value='';refreshAll()};
  $('bImp').onclick=()=>imp($('bTxt').value);
  $('bFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(imp)};
 }
