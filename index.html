@@ -168,6 +168,7 @@ details.gold dl{margin:4px 0}details.gold dt{font-size:13px;color:var(--mute);fo
 .rtop{margin:8px 0 22px}.rhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.rhead h3{margin:0;font-size:24px}.chip{background:var(--ink);color:var(--bg);border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px}
 .rreg{background:var(--pan);border-radius:16px;padding:14px 14px 16px}.rreg h3{margin:0 0 8px;font-size:24px}.rcard{background:var(--bg);border-radius:12px;padding:12px;margin-top:12px}.hint{margin:0 0 8px;font-size:14px;color:var(--mute)}
 details.adv{margin-top:10px}details.adv>summary{cursor:pointer;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center;list-style:none}details.adv>summary::after{content:"＋";margin-left:auto}details.adv[open]>summary::after{content:"－"}details.adv>summary::-webkit-details-marker{display:none}details.adv input{width:100%}
+label.boxh{display:flex;flex-direction:row!important;align-items:center;justify-content:space-between;gap:10px;font-weight:700;margin:8px 0;text-align:left}.boxh input{width:100px;font-weight:700;text-align:center}
 .gsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
 .gside{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:8px 10px;font-size:13px}.gside h4{margin:0 0 4px;font:700 16px "Barlow Condensed",sans-serif;color:var(--red)}.gside p{margin:6px 0 0;line-height:1.3}.gside p>span:first-child{display:block;color:var(--mute);font-weight:600;font-size:12px}.gside small{display:block;color:var(--mute);font-size:12px}.gside .ref{font-size:11px}.gside .gmine{margin-bottom:6px}
 .gside.wide{margin:8px 0 4px;background:var(--pan)}.gside.wide .gmine{background:var(--bg)}
@@ -591,7 +592,7 @@ function rmNear(a,d,l){const e=(a.daily||[]).filter(x=>x.d<=d&&x.d>=addD(d,-7)).
 // Esercizio = {n:nome, s:[[ripetizioni, kg, RPE/note], ...]} una riga per serie; le righe vecchie [nome, serie, rip, kg, note] si convertono.
 // Serie: [rip, kg, note, velocità media (m/s), velocità ultima ripetizione (m/s)]; e.v = VBT attivo per l'esercizio.
 const blankSet=()=>['','','','',''];
-const normEx=r=>{if(r&&!Array.isArray(r))return{n:r.n||'',v:!!r.v,o:!!r.o,s:(r.s&&r.s.length?r.s:[blankSet()]).map(x=>[x[0]??'',x[1]??'',x[2]??'',x[3]??'',x[4]??''])};const k=Math.min(20,Math.max(1,parseInt(r&&r[1])||1));return{n:(r&&r[0])||'',s:Array.from({length:k},()=>[(r&&r[2])||'',(r&&r[3])||'',(r&&r[4])||'','',''])}};
+const normEx=r=>{if(r&&!Array.isArray(r))return{n:r.n||'',v:!!r.v,o:!!r.o,b:r.b||'',s:(r.s&&r.s.length?r.s:[blankSet()]).map(x=>[x[0]??'',x[1]??'',x[2]??'',x[3]??'',x[4]??''])};const k=Math.min(20,Math.max(1,parseInt(r&&r[1])||1));return{n:(r&&r[0])||'',s:Array.from({length:k},()=>[(r&&r[2])||'',(r&&r[3])||'',(r&&r[4])||'','',''])}};
 const num_=x=>parseFloat(String(x).replace(',','.'));
 const pctV=(l,v)=>{if(!(v>0))return null;let p=l==='sq'||l==='bp'?pctFromV(l,v):l==='dl'?-80.188*v+124.929:null;return p&&p>=30&&p<=105?p:null};
 const vbtSet=(l,x)=>{const kg=num_(x[1]),v1=num_(x[3]),vn=num_(x[4]);const p=pctV(l,v1);return{p,rm:p&&kg>0?kg/(p/100):null,vl:v1>0&&vn>0&&vn<=v1?(v1-vn)/v1*100:null,v1}};
@@ -600,7 +601,7 @@ const setsOf=s=>(s.ex||[]).map(normEx);
 const tonn=s=>setsOf(s).reduce((t,e)=>t+e.s.reduce((u,[re,kg])=>{re=parseFloat(re);kg=parseFloat(String(kg).replace(',','.'));return u+(re>0&&kg>0?re*kg:0)},0),0);
 const exTxt=e=>{const g=[];e.s.filter(x=>x[0]!==''||x[1]!=='').forEach(([re,kg,no,v1])=>{v1=v1||'';const l=g[g.length-1];if(l&&l.re===re&&l.kg===kg&&l.no===no&&l.v1===v1)l.n++;else g.push({n:1,re,kg,no,v1})});
  const rm=e.v?vbtEx(e):null;
- return `<b>${esc(e.n)}</b>${g.length?': '+g.map(x=>`${x.n>1?x.n+'×':''}${esc(x.re||'—')}${x.kg!==''?` @ ${esc(x.kg)} kg`:''}${x.v1?` · ${esc(x.v1)} m/s`:''}${x.no?` (${esc(x.no)})`:''}`).join(', '):''}${rm?` · 1RM stimato ${nf(rm,1)} kg`:''}`};
+ return `<b>${esc(e.n)}</b>${e.b?` (box ${esc(e.b)} cm)`:''}${g.length?': '+g.map(x=>`${x.n>1?x.n+'×':''}${esc(x.re||'—')}${x.kg!==''?` @ ${esc(x.kg)} kg`:''}${x.v1?` · ${esc(x.v1)} m/s`:''}${x.no?` (${esc(x.no)})`:''}`).join(', '):''}${rm?` · 1RM stimato ${nf(rm,1)} kg`:''}`};
 const blankTr=d=>({d,ty:TTYPES[0],m:'',r:'',ex:[{n:'',s:[blankSet(),blankSet(),blankSet()]}],note:''});
 let tDraft=null,tplSel='';
 function renderTrain(){
@@ -610,7 +611,7 @@ function renderTrain(){
  const D=tDraft;const go=!!(D.id||D.go);const tr=(a.train||[]).slice().sort((x,y)=>y.d.localeCompare(x.d)||String(y.id).localeCompare(String(x.id)));
  D.ex=D.ex.map(normEx);
  const recent=[...new Set((a.train||[]).flatMap(s=>setsOf(s).map(e=>e.n.trim())).filter(n=>n&&!goldKind(n)))].slice(0,15);
- const exCard=(e,i)=>{const kind=e.o?null:goldKind(e.n);const rec=!e.o&&!kind&&recent.includes(e.n.trim());const altro=e.o||(!!e.n&&!kind&&!rec);return `<article class="exc"><div class="exh"><select data-ek="${i}" aria-label="Esercizio ${i+1}"><option value="">Scegli l'esercizio…</option><optgroup label="Con valori di riferimento">${GOLDEX.map(([k,n])=>`<option value="${k}"${kind===k?' selected':''}>${n}</option>`).join('')}</optgroup>${recent.length?`<optgroup label="Usati di recente">${recent.map(n=>`<option value="n:${esc(n)}"${rec&&e.n.trim()===n?' selected':''}>${esc(n)}</option>`).join('')}</optgroup>`:''}<option value="altro"${altro?' selected':''}>Altro (scrivi tu)</option></select><button type="button" class="btn sm vbtb" data-vbt="${i}" aria-pressed="${!!e.v}" aria-label="Registra la velocità (VBT) per l'esercizio ${i+1}">VBT</button><button type="button" class="btn ghost sm" data-exdel="${i}" aria-label="Togli esercizio ${i+1}">Togli</button></div>${altro?`<input type="text" class="exname" data-en="${i}" value="${esc(e.n)}" placeholder="Nome dell'esercizio" aria-label="Nome esercizio ${i+1}">`:''}
+ const exCard=(e,i)=>{const kind=e.o?null:goldKind(e.n);const rec=!e.o&&!kind&&recent.includes(e.n.trim());const altro=e.o||(!!e.n&&!kind&&!rec);return `<article class="exc"><div class="exh"><select data-ek="${i}" aria-label="Esercizio ${i+1}"><option value="">Scegli l'esercizio…</option><optgroup label="Con valori di riferimento">${GOLDEX.map(([k,n])=>`<option value="${k}"${kind===k?' selected':''}>${n}</option>`).join('')}</optgroup>${recent.length?`<optgroup label="Usati di recente">${recent.map(n=>`<option value="n:${esc(n)}"${rec&&e.n.trim()===n?' selected':''}>${esc(n)}</option>`).join('')}</optgroup>`:''}<option value="altro"${altro?' selected':''}>Altro (scrivi tu)</option></select><button type="button" class="btn sm vbtb" data-vbt="${i}" aria-pressed="${!!e.v}" aria-label="Registra la velocità (VBT) per l'esercizio ${i+1}">VBT</button><button type="button" class="btn ghost sm" data-exdel="${i}" aria-label="Togli esercizio ${i+1}">Togli</button></div>${goldKind(e.n)==='dj'?`<label class="boxh">Altezza del box (cm)<input type="number" min="0" max="120" step="1" inputmode="numeric" data-eb="${i}" value="${esc(e.b||a.djbox||'')}" placeholder="es. 30"></label>`:''}${altro?`<input type="text" class="exname" data-en="${i}" value="${esc(e.n)}" placeholder="Nome dell'esercizio" aria-label="Nome esercizio ${i+1}">`:''}
   <table class="sets"><thead><tr><th>Serie</th><th>Rip.</th><th>kg</th><th>RPE / note</th></tr></thead><tbody>${e.s.map((x,j)=>`<tr class="g${j%2}"><td class="sn">${j+1}</td><td><input type="number" min="0" step="1" inputmode="numeric" data-s="${i}.${j}.0" value="${esc(x[0])}" aria-label="Esercizio ${i+1}, serie ${j+1}, ripetizioni"></td><td><input type="number" min="0" step="any" inputmode="decimal" data-s="${i}.${j}.1" value="${esc(x[1])}" aria-label="Esercizio ${i+1}, serie ${j+1}, kg"></td><td><input type="text" data-s="${i}.${j}.2" value="${esc(x[2])}" placeholder="es. RPE 8" aria-label="Esercizio ${i+1}, serie ${j+1}, RPE o note"></td></tr>${e.v?`<tr class="vr g${j%2}"><td class="vt">m/s</td><td colspan="3"><div class="vin"><input type="number" min="0" step="0.01" inputmode="decimal" data-s="${i}.${j}.3" value="${esc(x[3])}" placeholder="vel. media" aria-label="Esercizio ${i+1}, serie ${j+1}, velocità media della ripetizione più veloce"><input type="number" min="0" step="0.01" inputmode="decimal" data-s="${i}.${j}.4" value="${esc(x[4])}" placeholder="vel. ultima rip." aria-label="Esercizio ${i+1}, serie ${j+1}, velocità dell'ultima ripetizione"></div></td></tr>`:''}<tr class="pr g${j%2}"><td></td><td colspan="3" id="tp-${i}-${j}"></td></tr>`).join('')}</tbody></table>${e.v?`<div class="vsum" id="tvx-${i}"></div>`:''}
   <div class="acts" style="margin-top:6px"><button type="button" class="btn sm" data-sadd="${i}">+ serie</button>${e.s.length>1?`<button type="button" class="btn ghost sm" data-sdel="${i}">− ultima serie</button>`:''}</div></article>`};
  const days=[];for(let i=0;i<14;i++){const d=addD(today(),-i);const ss=tr.filter(s=>s.d===d);if(ss.length)days.push({d,ss})}
@@ -656,6 +657,7 @@ ${go?`
    c.innerHTML=p.join(' · ');c.parentNode.hidden=!p.length});
    const sx=$(`tvx-${i}`);if(sx){const r=vbtEx(e);sx.innerHTML=r?`<div class="big"><span>1RM stimato dalla velocità (media delle serie ≥ 60 % 1RM)</span><b>${nf(r,1)} kg</b></div>`:`<p class="note" style="margin:4px 0 0">Per ogni serie scrivi la velocità media della ripetizione più veloce e, se vuoi, quella dell'ultima: l'app stima il %1RM e la perdita di velocità.</p>`}})};
  box.querySelectorAll('[data-t]').forEach(i=>{const h=()=>{D[i.dataset.t]=i.value;live()};i.oninput=h;i.onchange=h});
+ box.querySelectorAll('[data-eb]').forEach(i=>{const h=()=>{D.ex[+i.dataset.eb].b=i.value};h();i.oninput=h});
  box.querySelectorAll('[data-ek]').forEach(sl=>sl.onchange=()=>{const i=+sl.dataset.ek;const e=D.ex[i];const v=sl.value;if(GOLD[v]){e.n=GOLDEX.find(x=>x[0]===v)[1];e.o=false}else if(v.startsWith('n:')){e.n=v.slice(2);e.o=false}else if(v==='altro'){e.o=true;e.n=''}else{e.n='';e.o=false}renderTrain();if(v==='altro')focus(`[data-en="${i}"]`)});
  box.querySelectorAll('[data-en]').forEach(i=>{const h=()=>{D.ex[+i.dataset.en].n=i.value;live()};i.oninput=h;i.onchange=()=>{const k0=i.dataset.k||'';h();const k1=goldKind(i.value)||'';if(k0!==k1)renderTrain()};i.dataset.k=goldKind(i.value)||''});
  box.querySelectorAll('[data-s]').forEach(i=>{const h=()=>{const[e,j,c]=i.dataset.s.split('.').map(Number);D.ex[e].s[j][c]=i.value;live()};i.oninput=h;i.onchange=h});
@@ -666,7 +668,7 @@ ${go?`
  $('tTpl').onchange=e=>{const m=store.tpl.find(x=>x.id===e.target.value);if(!m)return;D.ex=JSON.parse(JSON.stringify(m.ex)).map(normEx);if(m.ty)D.ty=m.ty;tplSel=m.id;renderTrain();toast('Modello «'+m.name+'» caricato: aggiorna i carichi se serve')};
  $('tTplSave').onclick=()=>{$('tTplForm').hidden=false;$('tTplName').focus()};
  $('tTplNo').onclick=()=>{$('tTplForm').hidden=true};
- $('tTplOk').onclick=()=>{const name=$('tTplName').value.trim();if(!name){$('tTplName').focus();return}const ex=D.ex.filter(e=>e.n.trim()).map(e=>({n:e.n.trim(),v:!!e.v,s:e.s.map(x=>[x[0],x[1],x[2],'',''])}));if(!ex.length){toast('Scrivi almeno un esercizio prima di salvarlo come modello');return}
+ $('tTplOk').onclick=()=>{const name=$('tTplName').value.trim();if(!name){$('tTplName').focus();return}const ex=D.ex.filter(e=>e.n.trim()).map(e=>({n:e.n.trim(),v:!!e.v,b:e.b||'',s:e.s.map(x=>[x[0],x[1],x[2],'',''])}));if(!ex.length){toast('Scrivi almeno un esercizio prima di salvarlo come modello');return}
   const old=store.tpl.find(x=>x.name.toLowerCase()===name.toLowerCase());const m={id:old?old.id:'m'+newId().slice(1),name,ty:D.ty,ex};store.tpl=store.tpl.filter(x=>x.id!==m.id);store.tpl.push(m);persistT(m);renderTrain();toast(old?'Modello aggiornato':'Modello salvato')};
  if($('tTplDel'))$('tTplDel').onclick=()=>{const s=$('tTpl');const m=store.tpl.find(x=>x.id===(s.value||tplSel));if(!m){toast('Scegli prima il modello da eliminare nel menu');s.focus();return}const b=$('tTplDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma: elimina «'+m.name+'»';return}removeT(m.id);tplSel='';renderTrain()};
  $('tAdd').onclick=()=>{D.ex.push({n:'',s:[blankSet(),blankSet(),blankSet()]});renderTrain();focus(`[data-ek="${D.ex.length-1}"]`)};
@@ -674,8 +676,8 @@ ${go?`
  $('tDate').onchange=e=>{D.d=e.target.value||today();renderTrain()};
  $('tClear').onclick=()=>{const b=$('tClear');const full=D.ex.some(e=>e.n||e.s.some(x=>x.some(v=>String(v).trim())));if(full&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma: annulla';return}tDraft=Object.assign(blankTr(today()),{aid:a.id});renderTrain()};
  $('tSave').onclick=()=>{if(!D.m&&D.t0)D.m=String(Math.max(1,Math.round((Date.now()-D.t0)/60000)));const m=+D.m,r=parseFloat(D.r);if(!(m>0)||!(r>=0&&r<=10)||D.r===''){setStatus('Inserisci durata (minuti) e RPE della seduta (0–10) prima di salvare.');return}
-  const s={id:D.id||newId(),d:D.d,ty:D.ty,m,r,ex:D.ex.map(e=>({n:e.n.trim(),v:!!e.v,s:e.s.filter(x=>x.some(v=>String(v).trim()!==''))})).filter(e=>e.n||e.s.length).map(e=>({n:e.n,v:e.v,s:e.s.length?e.s:[blankSet()]})),note:D.note};
-  a.train=(a.train||[]).filter(x=>x.id!==s.id);a.train.push(s);
+  const s={id:D.id||newId(),d:D.d,ty:D.ty,m,r,ex:D.ex.map(e=>({n:e.n.trim(),v:!!e.v,b:goldKind(e.n)==='dj'?(e.b||''):'',s:e.s.filter(x=>x.some(v=>String(v).trim()!==''))})).filter(e=>e.n||e.s.length).map(e=>({n:e.n,v:e.v,...(e.b?{b:e.b}:{}),s:e.s.length?e.s:[blankSet()]})),note:D.note};
+  a.train=(a.train||[]).filter(x=>x.id!==s.id);a.train.push(s);{const dj=s.ex.find(e=>e.b);if(dj)a.djbox=dj.b}
   a.load=(a.load||[]).filter(x=>x.t!=='tr-'+s.id);a.load.push({d:s.d,m:s.m,r:s.r,t:'tr-'+s.id});
   persist(a);tDraft=Object.assign(blankTr(s.d),{aid:a.id});renderTrain();renderLoad();setStatus('Seduta salvata: aggiunta anche al carico.')};
  live();
@@ -805,7 +807,7 @@ function goldSide(k,h,v,a){const bw=+a.bw;const mine=[];
  return `${h}<details class="gold"><summary>Valori di riferimento</summary>${goldCompact(k,mine,true)}</details>`}
 // Readiness essenziale: indicatore, valore del giorno (colorato) e stato
 function readyCompact(a,e){const m=metrics(e,a);const rows=RIND.filter(([k])=>m[k]!=null).map(([k,l,u,dir,dd])=>{const b=baseline(a,e.d,k);let st='base',tx='base in costruzione';if(b.mu!=null){const z=b.sd>0?(m[k]-b.mu)/b.sd*dir:0;st=z<=-1?'lo':z>=1?'hi':'ok';tx=st==='lo'?'sotto la norma':st==='hi'?'sopra la norma':'nella norma'}
-  return `<li class="${st}"><span>${l}</span><b class="st ${st}">${nf(m[k],dd)}${u?' '+u:''}</b><small class="st ${st}">${tx}</small></li>`});
+  return `<li class="${st}"><span>${l}${k==='rsi'&&e.djbox?` · box ${esc(e.djbox)} cm`:''}</span><b class="st ${st}">${nf(m[k],dd)}${u?' '+u:''}</b><small class="st ${st}">${tx}</small></li>`});
  const lo=rows.filter(r=>r.startsWith('<li class="lo"')).length;
  return `<p class="rsum st ${lo?'lo':'ok'}">${lo?`${lo} ${lo===1?'indicatore sotto':'indicatori sotto'} la norma`:'Nessun indicatore sotto la norma'}</p><ul class="rlist">${rows.join('')}</ul>`}
 
@@ -817,13 +819,13 @@ function renderDaily(){
  if(!a){box.innerHTML=noClient;return}
  if(!RKEYS[tSel])tSel='0';
  if(!dDraft||dDraft.aid!==a.id){const d=today();const ex=(a.daily||[]).find(e=>e.d===d);dDraft=Object.assign(blankDay(d),ex?JSON.parse(JSON.stringify(ex)):{},{aid:a.id})}
- const D=dDraft;const ent=(a.daily||[]).slice().sort((x,y)=>y.d.localeCompare(x.d));const last=ent[0];const mD=metrics(D,a);
+ const D=dDraft;if(D.djbox==null&&a.djbox)D.djbox=String(a.djbox);const ent=(a.daily||[]).slice().sort((x,y)=>y.d.localeCompare(x.d));const last=ent[0];const mD=metrics(D,a);
  const inp=(path,val,ph,w)=>`<input type="number" step="any" inputmode="decimal" data-p="${path}" value="${esc(val??'')}" placeholder="${ph}"${w?` style="width:${w}px"`:''} aria-label="${ph}">`;
  const add=(path,lab)=>`<button type="button" class="btn ghost sm" data-addp="${path}">${lab}</button>`;
  const card=t=>{
   if(t==='0')return `<p class="hint">Da 1 a 5, dove 5 è lo stato migliore.</p><div class="fgrid">${WITEMS.map(([k,l])=>`<label>${l}<select data-p="w.${k}"><option value="">—</option>${[1,2,3,4,5].map(v=>`<option${+D.w[k]===v?' selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div><div class="out" id="out-w"></div>`;
   if(t==='1')return `<p class="hint">Altezza di ogni prova (cm), mani sui fianchi.</p><div class="trials">${D.cmj.map((x,i)=>inp('cmj.'+i,x,'cm',80)).join('')}${add('cmj','+ prova')}</div><div class="out" id="out-cmj"></div>`;
-  if(t==='2')return `<p class="hint">Stesso box ogni volta. Altezza (cm) e contatto (ms) di ogni prova.</p><table class="mini"><thead><tr><th>Altezza (cm)</th><th>Contatto (ms)</th></tr></thead><tbody>${D.dj.map((p,i)=>`<tr><td>${inp(`dj.${i}.0`,p[0],'cm',90)}</td><td>${inp(`dj.${i}.1`,p[1],'ms',90)}</td></tr>`).join('')}</tbody></table>${add('dj','+ prova')}<div class="out" id="out-dj"></div>`;
+  if(t==='2')return `<label class="boxh">Altezza del box (cm)<input type="number" min="0" max="120" step="1" inputmode="numeric" data-p="djbox" value="${esc(D.djbox??a.djbox??'')}" placeholder="es. 30"></label><p class="hint">Usa lo stesso box ogni volta. Altezza del salto (cm) e contatto (ms) di ogni prova.</p><table class="mini"><thead><tr><th>Altezza (cm)</th><th>Contatto (ms)</th></tr></thead><tbody>${D.dj.map((p,i)=>`<tr><td>${inp(`dj.${i}.0`,p[0],'cm',90)}</td><td>${inp(`dj.${i}.1`,p[1],'ms',90)}</td></tr>`).join('')}</tbody></table>${add('dj','+ prova')}<div class="out" id="out-dj"></div>`;
   if(t==='3'||t==='4'||t==='5'){const l={'3':'sq','4':'bp','5':'dl'}[t];const L=D.vbt[l];const mv=(a.mvt&&a.mvt[l])||'';
    return `<p class="hint">Per ogni carico: kg e ${LIFTS[l].vel} della ripetizione migliore. Almeno 2 carichi, meglio tra 70 e 90 % 1RM.</p>
    <table class="mini"><thead><tr><th>kg</th><th>m/s</th><th>% 1RM</th></tr></thead><tbody>${L.pts.map((p,i)=>`<tr><td>${inp(`vbt.${l}.pts.${i}.0`,p[0],'kg',90)}</td><td>${inp(`vbt.${l}.pts.${i}.1`,p[1],'m/s',90)}</td><td class="v" id="pp-${l}-${i}">—</td></tr>`).join('')}</tbody></table>${add('vbt.'+l+'.pts','+ carico')}
@@ -863,7 +865,7 @@ function renderDaily(){
  $('dNote').oninput=e=>{D.note=e.target.value};
  $('dClear').onclick=()=>{dDraft=Object.assign(blankDay(D.d),{aid:a.id});renderDaily()};
  $('dSave').onclick=()=>{const m=metrics(D,a);if(!RIND.some(([k])=>m[k]!=null)){setStatus('Inserisci almeno un dato prima di salvare.');return}
-  a.daily=(a.daily||[]).filter(e=>e.d!==D.d);const e=JSON.parse(JSON.stringify(D));delete e.aid;e.id=e.id||newId();a.daily.push(e);persist(a);dDraft=null;renderDaily();renderTrain();renderOggi();toast('Giornata salvata')};
+  if(D.djbox)a.djbox=D.djbox;a.daily=(a.daily||[]).filter(e=>e.d!==D.d);const e=JSON.parse(JSON.stringify(D));delete e.aid;e.id=e.id||newId();a.daily.push(e);persist(a);dDraft=null;renderDaily();renderTrain();renderOggi();toast('Giornata salvata')};
  box.querySelectorAll('[data-ded]').forEach(b=>b.onclick=()=>{const e=a.daily.find(x=>x.id===b.dataset.ded);dDraft=Object.assign(blankDay(e.d),JSON.parse(JSON.stringify(e)),{aid:a.id});renderDaily();$('dDate').scrollIntoView?.({block:'center'})});
  box.querySelectorAll('[data-ddel]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma';return}a.daily=a.daily.filter(x=>x.id!==b.dataset.ddel);persist(a);renderDaily();renderTrain()});
  liveDaily(a);renderRTrend();
@@ -949,7 +951,7 @@ function renderOggi(){const box=$('t-oggi');if(!box)return;const a=getA();if(!a)
   <div class="acts" style="margin-top:8px"><a class="btn pri sm" href="#seduta">Nuova seduta</a>${ls?`<button type="button" class="btn sm" id="oRep">Ripeti questa seduta</button>`:''}</div></article>
  </div>
  <div class="acts"><button type="button" class="btn" id="oPdf">Report PDF di ${esc(a.name||'atleta')}</button></div>`;
- if($('oRep'))$('oRep').onclick=()=>{const ex=setsOf(ls).map(e=>({n:e.n,v:e.v,s:e.s.map(x=>[x[0],x[1],'','',''])}));tDraft=Object.assign(blankTr(today()),{ty:ls.ty,ex,aid:a.id,go:true,t0:Date.now()});renderTrain();location.hash='#seduta';toast('Esercizi copiati: aggiorna carichi e ripetizioni')};
+ if($('oRep'))$('oRep').onclick=()=>{const ex=setsOf(ls).map(e=>({n:e.n,v:e.v,b:e.b||'',s:e.s.map(x=>[x[0],x[1],'','',''])}));tDraft=Object.assign(blankTr(today()),{ty:ls.ty,ex,aid:a.id,go:true,t0:Date.now()});renderTrain();location.hash='#seduta';toast('Esercizi copiati: aggiorna carichi e ripetizioni')};
  $('oPdf').onclick=()=>pdfReport(a,$('oPdf'));
 }
 
