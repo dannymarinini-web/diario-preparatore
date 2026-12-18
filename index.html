@@ -165,6 +165,9 @@ details.gold dl{margin:4px 0}details.gold dt{font-size:13px;color:var(--mute);fo
 .ncbox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;background:var(--pan);border-radius:18px;padding:30px 18px;margin:12px 0 20px;animation:fin .3s ease-out}.nct{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0}.btn.addcli{font:700 26px "Barlow Condensed",sans-serif;min-height:68px;width:100%;max-width:340px;border-radius:16px}.ncbox .note{margin:0}
 .cli.addtile{border-style:dashed;color:var(--red);font-weight:700;justify-content:center;text-align:center}
 .rsum{font:700 20px "Barlow Condensed",sans-serif;margin:6px 0 8px}.rlist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.rlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:10px 14px;border-top:1px solid var(--line);border-left:5px solid var(--ok,var(--ink))}.rlist li:first-child{border-top:0}.rlist li span{font-weight:600}.rlist li b{font:700 22px "Barlow Condensed",sans-serif;text-align:right;grid-row:span 2;align-self:center}.rlist li small{font-size:13px;font-weight:600}.rlist li.lo{border-left-color:light-dark(#c0141b,#ff6b6b)}.rlist li.hi{border-left-color:light-dark(#137333,#5fd38a)}.rlist li.ok{border-left-color:var(--ink)}.rlist li.base{border-left-color:var(--line)}
+.rtop{margin:8px 0 22px}.rhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.rhead h3{margin:0;font-size:24px}.chip{background:var(--ink);color:var(--bg);border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px}
+.rreg{background:var(--pan);border-radius:16px;padding:14px 14px 16px}.rreg h3{margin:0 0 8px;font-size:24px}.rcard{background:var(--bg);border-radius:12px;padding:12px;margin-top:12px}.hint{margin:0 0 8px;font-size:14px;color:var(--mute)}
+details.adv{margin-top:10px}details.adv>summary{cursor:pointer;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center;list-style:none}details.adv>summary::after{content:"＋";margin-left:auto}details.adv[open]>summary::after{content:"－"}details.adv>summary::-webkit-details-marker{display:none}details.adv input{width:100%}
 .gsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
 .gside{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:8px 10px;font-size:13px}.gside h4{margin:0 0 4px;font:700 16px "Barlow Condensed",sans-serif;color:var(--red)}.gside p{margin:6px 0 0;line-height:1.3}.gside p>span:first-child{display:block;color:var(--mute);font-weight:600;font-size:12px}.gside small{display:block;color:var(--mute);font-size:12px}.gside .ref{font-size:11px}.gside .gmine{margin-bottom:6px}
 .gside.wide{margin:8px 0 4px;background:var(--pan)}.gside.wide .gmine{background:var(--bg)}
@@ -511,7 +514,7 @@ function spark(a,k,dir){const end=today();const pts=(a.daily||[]).filter(e=>e.d>
  return `<svg viewBox="0 0 ${W} ${H}" class="spark" role="img" aria-label="Andamento ultimi 42 giorni"><polyline points="${P.join(' ')}"/><circle cx="${P[P.length-1].split(',')[0]}" cy="${P[P.length-1].split(',')[1]}" r="3"/></svg>`}
 let dDraft=null;
 function blankDay(d){return{d,note:'',w:{},cmj:['','',''],dj:[['',''],['',''],['','']],vbt:{sq:{pts:[['',''],['',''],['','']],v1:'',vn:''},bp:{pts:[['',''],['',''],['','']],v1:'',vn:''},dl:{pts:[['',''],['',''],['','']],v1:'',vn:''}},sp:{s10:['',''],s20:['',''],s30:['','']},cod:['','']}}
-function renderDaily(){
+function renderDaily_atlante(){
  const box=$('t-day');if(!box)return;const a=getA();
  if(!a){box.innerHTML=noClient;return}
  if(!dDraft||dDraft.aid!==a.id){const d=today();const ex=(a.daily||[]).find(e=>e.d===d);dDraft=Object.assign(blankDay(d),ex?JSON.parse(JSON.stringify(ex)):{},{aid:a.id})}
@@ -805,6 +808,66 @@ function readyCompact(a,e){const m=metrics(e,a);const rows=RIND.filter(([k])=>m[
   return `<li class="${st}"><span>${l}</span><b class="st ${st}">${nf(m[k],dd)}${u?' '+u:''}</b><small class="st ${st}">${tx}</small></li>`});
  const lo=rows.filter(r=>r.startsWith('<li class="lo"')).length;
  return `<p class="rsum st ${lo?'lo':'ok'}">${lo?`${lo} ${lo===1?'indicatore sotto':'indicatori sotto'} la norma`:'Nessun indicatore sotto la norma'}</p><ul class="rlist">${rows.join('')}</ul>`}
+
+// ---- Readiness, versione semplice: stato in cima, un test alla volta, il resto in tendina ----
+const RTESTS=[["0","Benessere"],["1","CMJ"],["2","Drop jump"],["3","VBT squat"],["4","VBT panca piana"],["5","VBT stacco"],["6","Sprint"],["7","Cambio di direzione (505)"]];
+const RKEYS={"0":["well"],"1":["cmj"],"2":["rsi"],"3":["rm_sq"],"4":["rm_bp"],"5":["rm_dl"],"6":["s10","s20","s30"],"7":["c505"]};
+function renderDaily(){
+ const box=$('t-day');if(!box)return;const a=getA();
+ if(!a){box.innerHTML=noClient;return}
+ if(!RKEYS[tSel])tSel='0';
+ if(!dDraft||dDraft.aid!==a.id){const d=today();const ex=(a.daily||[]).find(e=>e.d===d);dDraft=Object.assign(blankDay(d),ex?JSON.parse(JSON.stringify(ex)):{},{aid:a.id})}
+ const D=dDraft;const ent=(a.daily||[]).slice().sort((x,y)=>y.d.localeCompare(x.d));const last=ent[0];const mD=metrics(D,a);
+ const inp=(path,val,ph,w)=>`<input type="number" step="any" inputmode="decimal" data-p="${path}" value="${esc(val??'')}" placeholder="${ph}"${w?` style="width:${w}px"`:''} aria-label="${ph}">`;
+ const add=(path,lab)=>`<button type="button" class="btn ghost sm" data-addp="${path}">${lab}</button>`;
+ const card=t=>{
+  if(t==='0')return `<p class="hint">Da 1 a 5, dove 5 è lo stato migliore.</p><div class="fgrid">${WITEMS.map(([k,l])=>`<label>${l}<select data-p="w.${k}"><option value="">—</option>${[1,2,3,4,5].map(v=>`<option${+D.w[k]===v?' selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div><div class="out" id="out-w"></div>`;
+  if(t==='1')return `<p class="hint">Altezza di ogni prova (cm), mani sui fianchi.</p><div class="trials">${D.cmj.map((x,i)=>inp('cmj.'+i,x,'cm',80)).join('')}${add('cmj','+ prova')}</div><div class="out" id="out-cmj"></div>`;
+  if(t==='2')return `<p class="hint">Stesso box ogni volta. Altezza (cm) e contatto (ms) di ogni prova.</p><table class="mini"><thead><tr><th>Altezza (cm)</th><th>Contatto (ms)</th></tr></thead><tbody>${D.dj.map((p,i)=>`<tr><td>${inp(`dj.${i}.0`,p[0],'cm',90)}</td><td>${inp(`dj.${i}.1`,p[1],'ms',90)}</td></tr>`).join('')}</tbody></table>${add('dj','+ prova')}<div class="out" id="out-dj"></div>`;
+  if(t==='3'||t==='4'||t==='5'){const l={'3':'sq','4':'bp','5':'dl'}[t];const L=D.vbt[l];const mv=(a.mvt&&a.mvt[l])||'';
+   return `<p class="hint">Per ogni carico: kg e ${LIFTS[l].vel} della ripetizione migliore. Almeno 2 carichi, meglio tra 70 e 90 % 1RM.</p>
+   <table class="mini"><thead><tr><th>kg</th><th>m/s</th><th>% 1RM</th></tr></thead><tbody>${L.pts.map((p,i)=>`<tr><td>${inp(`vbt.${l}.pts.${i}.0`,p[0],'kg',90)}</td><td>${inp(`vbt.${l}.pts.${i}.1`,p[1],'m/s',90)}</td><td class="v" id="pp-${l}-${i}">—</td></tr>`).join('')}</tbody></table>${add('vbt.'+l+'.pts','+ carico')}
+   <div class="out" id="out-${l}"></div>
+   <details class="adv"><summary>Opzioni avanzate</summary><div class="fgrid"><label>Velocità al 1RM dell'atleta (m/s)<input type="number" step="0.01" data-mvt="${l}" value="${mv}" placeholder="${LIFTS[l].mvt?'riferimento '+String(LIFTS[l].mvt).replace('.',','):'misurala al massimale'}"></label><label>Serie: velocità 1ª ripetizione<input type="number" step="any" data-p="vbt.${l}.v1" value="${esc(L.v1)}"></label><label>Velocità ultima ripetizione<input type="number" step="any" data-p="vbt.${l}.vn" value="${esc(L.vn)}"></label></div></details>`}
+  if(t==='6')return `<p class="hint">Tempi in secondi, stessa partenza ogni volta.</p>${['s10','s20','s30'].map(k=>`<label>${k.slice(1)} m</label><div class="trials">${D.sp[k].map((x,i)=>inp(`sp.${k}.${i}`,x,'s',80)).join('')}${add('sp.'+k,'+')}</div>`).join('')}<div class="out" id="out-sp"></div>`;
+  if(t==='7')return `<p class="hint">Tempo di ogni prova (s). Il deficit usa il miglior 10 m dello stesso giorno.</p><div class="trials">${D.cod.map((x,i)=>inp('cod.'+i,x,'s',80)).join('')}${add('cod','+ prova')}</div><div class="out" id="out-cod"></div>`;
+  return ''};
+ const done=RTESTS.filter(([v])=>RKEYS[v].some(k=>mD[k]!=null));
+ box.innerHTML=`<p class="status" aria-live="polite"></p>
+ <section class="rtop">${last?`<div class="rhead"><h3>Stato</h3><span class="chip">${last.d===today()?'oggi':last.d.slice(8)+'/'+last.d.slice(5,7)}</span></div>${readyCompact(a,last)}`:`<p class="empty">Ancora nessun test: registra il primo qui sotto.</p>`}</section>
+ <section class="rreg"><h3>Registra i test</h3>
+ <div class="fgrid"><label>Data<input type="date" id="dDate" value="${D.d}"></label><label>Test<select id="dTest">${RTESTS.map(([v,l])=>`<option value="${v}"${tSel===v?' selected':''}>${RKEYS[v].some(k=>mD[k]!=null)?'✓ ':''}${l}</option>`).join('')}</select></label></div>
+ <div class="rcard">${card(tSel)}</div>
+ ${done.length?`<p class="note">In questa giornata: ${done.map(x=>x[1]).join(', ')}.</p>`:''}
+ <details class="adv"><summary>Note della giornata</summary><input id="dNote" value="${esc(D.note||'')}" placeholder="orario, superficie, sensazioni" aria-label="Note della giornata"></details>
+ <div class="acts"><button class="btn pri" id="dSave">Salva la giornata</button><button class="btn ghost" id="dClear">Svuota</button></div></section>
+ <div id="rTrend" style="margin-top:22px"></div>
+ <details class="drop"><summary>Storico delle giornate</summary>
+ ${ent.length?tbl(['Data',...RIND.map(x=>x[1]+(x[2]?` (${x[2]})`:'')),''],ent.slice(0,60).map(e=>{const m=metrics(e,a);return `<tr><td data-l="Data"><b>${e.d.slice(8)}/${e.d.slice(5,7)}</b></td>${RIND.map(([k,l,u,dir,dd])=>{if(m[k]==null)return `<td data-l="${l}"></td>`;const b=baseline(a,e.d,k);const z=b.mu!=null&&b.sd>0?(m[k]-b.mu)/b.sd*dir:null;return `<td class="st ${z==null?'base':z<=-1?'lo':z>=1?'hi':'ok'}" data-l="${l}">${nf(m[k],dd)}</td>`}).join('')}<td><button class="btn ghost sm" data-ded="${esc(e.id)}">Modifica</button> <button class="btn ghost sm" data-ddel="${esc(e.id)}">Elimina</button></td></tr>`}),'stack hist'):'<p class="empty">Nessuna giornata registrata.</p>'}</details>
+ <details class="method"><summary>Come leggere i numeri e fonti</summary><ul><li>Colori: rosso = sotto la norma, verde = sopra la norma, nero = nella norma. Ogni indicatore è confrontato con la linea di base dell'atleta: media ± DS dei suoi valori nei 28 giorni precedenti (servono almeno 3 giornate).</li>
+ <li>Squat: % 1RM stimato dalla velocità media con la tabella di 80 uomini allenati (1RM a 0,32 ± 0,03 m/s; 70 % a 0,82, 80 % a 0,67, 90 % a 0,50 m/s). <span class="ref">${cite('sanchezmedina2017').replace(/<br>/g,' ')}</span></li>
+ <li>Panca: % 1RM = 110,893 − 64,187 × MPV (errore standard 3,4 % 1RM); stime affidabili con carichi dal 70 al 90 % 1RM, non dal 40 al 60 %. <span class="ref">${cite('marques2025').replace(/<br>/g,' ')}</span> Velocità media al 1RM 0,16 ± 0,04 m/s; il rapporto velocità–%1RM resta stabile anche quando il 1RM sale. <span class="ref">${cite('gonzalezbadillo2010').replace(/<br>/g,' ')}</span></li>
+ <li>Stacco: non c'è una tabella generale verificata per lo stacco classico, quindi serve il profilo individuale con la velocità al 1RM dell'atleta (nello stacco con trap bar la media era 0,25 m/s). La stima è valida sopra l'80 % 1RM. <span class="ref">${cite('janicijevic2024').replace(/<br>/g,' ')} · ${cite('li2026dl').replace(/<br>/g,' ')}</span></li>
+ <li>1RM del giorno: se c'è la velocità al 1RM dell'atleta usiamo la retta carico–velocità individuale, altrimenti la media delle stime dai carichi ≥ 70 % 1RM. Cautela: nello squat la velocità al 1RM variava molto tra giorni (CV 22,5 %) e il 1RM previsto differiva da quello reale; con velocità al 1RM di riferimento gli errori nella panca erano 8–20 %, mentre in atlete allenate l'errore era di 2–4 kg nella panca. <span class="ref">${cite('banyard2017').replace(/<br>/g,' ')} · ${cite('fernandes2021').replace(/<br>/g,' ')} · ${cite('caven2020').replace(/<br>/g,' ')}</span></li>
+ <li>Perdita di velocità nella serie: con il 20 % stessi guadagni di forza nello squat e più CMJ (+9,5 % contro +3,5 %) rispetto al 40 %, con il 40 % di ripetizioni in meno; il 40 % dava più ipertrofia. <span class="ref">${cite('pareja2017').replace(/<br>/g,' ')}</span></li>
+ <li>CMJ: per il monitoraggio la media delle prove è più sensibile del salto migliore a fatica e supercompensazione. Dopo una partita di rugby league CMJ e benessere percepito restano ridotti per almeno 48 ore e tornano alla base in circa 4 giorni. <span class="ref">${cite('claudino2017').replace(/<br>/g,' ')} · ${cite('mclean2010').replace(/<br>/g,' ')}</span></li>
+ <li>Benessere: i questionari brevi hanno bassa affidabilità tra atleti e grande variabilità individuale (cambiamento minimo rilevabile ≈ 1,7 punti sui punteggi compositi): confronta ogni atleta con sé stesso. <span class="ref">${cite('varga2026').replace(/<br>/g,' ')}</span></li>
+ <li>Lo stato «sotto la norma» o «sopra la norma» scatta quando il valore si discosta di almeno 1 DS dalla linea di base: è una scelta di impostazione, non una soglia tratta dagli studi.</li></ul></details>`;
+ setStatus(STX[store.mode]);
+ const setP=(path,v)=>{const ks=path.split('.');let o=D;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v};
+ box.querySelectorAll('[data-p]').forEach(i=>{const h=()=>{setP(i.dataset.p,i.value);liveDaily(a)};i.oninput=h;i.onchange=h});
+ box.querySelectorAll('[data-mvt]').forEach(i=>i.onchange=()=>{a.mvt=a.mvt||{};const v=parseFloat(i.value);if(v>0)a.mvt[i.dataset.mvt]=v;else delete a.mvt[i.dataset.mvt];persist(a);liveDaily(a)});
+ box.querySelectorAll('[data-addp]').forEach(b=>b.onclick=()=>{const ks=b.dataset.addp.split('.');let o=D;ks.forEach(k=>o=o[k]);o.push(Array.isArray(o[0])?['','']:'');renderDaily()});
+ $('dTest').onchange=e=>{tSel=e.target.value;try{localStorage.setItem('diario-test',tSel)}catch(x){}renderDaily()};
+ $('dDate').onchange=e=>{const d=e.target.value;const ex=(a.daily||[]).find(x=>x.d===d);dDraft=Object.assign(blankDay(d),ex?JSON.parse(JSON.stringify(ex)):{},{aid:a.id,d});renderDaily()};
+ $('dNote').oninput=e=>{D.note=e.target.value};
+ $('dClear').onclick=()=>{dDraft=Object.assign(blankDay(D.d),{aid:a.id});renderDaily()};
+ $('dSave').onclick=()=>{const m=metrics(D,a);if(!RIND.some(([k])=>m[k]!=null)){setStatus('Inserisci almeno un dato prima di salvare.');return}
+  a.daily=(a.daily||[]).filter(e=>e.d!==D.d);const e=JSON.parse(JSON.stringify(D));delete e.aid;e.id=e.id||newId();a.daily.push(e);persist(a);dDraft=null;renderDaily();renderTrain();renderOggi();toast('Giornata salvata')};
+ box.querySelectorAll('[data-ded]').forEach(b=>b.onclick=()=>{const e=a.daily.find(x=>x.id===b.dataset.ded);dDraft=Object.assign(blankDay(e.d),JSON.parse(JSON.stringify(e)),{aid:a.id});renderDaily();$('dDate').scrollIntoView?.({block:'center'})});
+ box.querySelectorAll('[data-ddel]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma';return}a.daily=a.daily.filter(x=>x.id!==b.dataset.ddel);persist(a);renderDaily();renderTrain()});
+ liveDaily(a);renderRTrend();
+}
 
 
 // ---- Scrittore PDF (dall'atlante) ----
