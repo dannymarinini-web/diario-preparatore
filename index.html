@@ -164,6 +164,7 @@ details.gold dl{margin:4px 0}details.gold dt{font-size:13px;color:var(--mute);fo
 .fgrid.one{grid-template-columns:minmax(0,1fr)}input[type=date]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;box-sizing:border-box}.hero .hdate input{max-width:240px}
 .ncbox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;background:var(--pan);border-radius:18px;padding:30px 18px;margin:12px 0 20px;animation:fin .3s ease-out}.nct{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0}.btn.addcli{font:700 26px "Barlow Condensed",sans-serif;min-height:68px;width:100%;max-width:340px;border-radius:16px}.ncbox .note{margin:0}
 .cli.addtile{border-style:dashed;color:var(--red);font-weight:700;justify-content:center;text-align:center}
+.rsum{font:700 20px "Barlow Condensed",sans-serif;margin:6px 0 8px}.rlist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.rlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:10px 14px;border-top:1px solid var(--line);border-left:5px solid var(--ok,var(--ink))}.rlist li:first-child{border-top:0}.rlist li span{font-weight:600}.rlist li b{font:700 22px "Barlow Condensed",sans-serif;text-align:right;grid-row:span 2;align-self:center}.rlist li small{font-size:13px;font-weight:600}.rlist li.lo{border-left-color:light-dark(#c0141b,#ff6b6b)}.rlist li.hi{border-left-color:light-dark(#137333,#5fd38a)}.rlist li.ok{border-left-color:var(--ink)}.rlist li.base{border-left-color:var(--line)}
 .gsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
 .gside{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:8px 10px;font-size:13px}.gside h4{margin:0 0 4px;font:700 16px "Barlow Condensed",sans-serif;color:var(--red)}.gside p{margin:6px 0 0;line-height:1.3}.gside p>span:first-child{display:block;color:var(--mute);font-weight:600;font-size:12px}.gside small{display:block;color:var(--mute);font-size:12px}.gside .ref{font-size:11px}.gside .gmine{margin-bottom:6px}
 .gside.wide{margin:8px 0 4px;background:var(--pan)}.gside.wide .gmine{background:var(--bg)}
@@ -521,9 +522,8 @@ function renderDaily(){
   <table class="mini"><thead><tr><th>Carico (kg)</th><th>Velocità (m/s)</th><th>% 1RM stimato</th></tr></thead><tbody>${L.pts.map((p,i)=>`<tr><td>${inp(`vbt.${l}.pts.${i}.0`,p[0],'kg',90)}</td><td>${inp(`vbt.${l}.pts.${i}.1`,p[1],'m/s',90)}</td><td class="v" id="pp-${l}-${i}">—</td></tr>`).join('')}</tbody></table>${add('vbt.'+l+'.pts','+ carico')}
   <div class="fgrid" style="margin-top:8px"><label>Velocità al 1RM dell'atleta (m/s)<input type="number" step="0.01" data-mvt="${l}" value="${mv}" placeholder="${LIFTS[l].mvt?'riferimento '+String(LIFTS[l].mvt).replace('.',','):'misurala al massimale'}"></label><label>Serie: velocità 1ª ripetizione<input type="number" step="any" data-p="vbt.${l}.v1" value="${esc(L.v1)}"></label><label>Velocità ultima ripetizione<input type="number" step="any" data-p="vbt.${l}.vn" value="${esc(L.vn)}"></label></div>
   <div class="out" id="out-${l}"></div></article>`};
- const r=last?readyRows(a,last):'';
  box.innerHTML=`<p class="status" aria-live="polite"></p>
- ${last?`<h3 style="margin-top:12px">Readiness del ${last.d.slice(8)}/${last.d.slice(5,7)}/${last.d.slice(0,4)}</h3><div class="legend"><span class="st lo">sotto la norma</span><span class="st ok">nella norma</span><span class="st hi">sopra la norma</span><span class="st base">linea di base in costruzione</span></div>${r}`:''}
+ ${last?`<h3 style="margin-top:12px">Readiness del ${last.d.slice(8)}/${last.d.slice(5,7)}/${last.d.slice(0,4)}</h3> ${readyCompact(a,last)}`:''}
  <h3 style="margin-top:22px">Giornata di test</h3>
  <div class="athbar"><label class="inl">Data <input type="date" id="dDate" value="${D.d}"></label></div>
  <label class="pick">Test da registrare<select id="dTest" aria-controls="dform">${TESTS.map(([v,l])=>`<option value="${v}"${tSel===v?" selected":""}>${l}</option>`).join("")}</select></label>
@@ -538,8 +538,8 @@ function renderDaily(){
  </div>
  <label style="margin-top:12px">Note (orario, superficie, sensazioni)<input id="dNote" value="${esc(D.note||'')}"></label>
  <div class="acts"><button class="btn pri" id="dSave">Salva la giornata</button><button class="btn ghost" id="dClear">Svuota</button></div>
- <h3 style="margin-top:22px">Storico del diario</h3>
- ${ent.length?tbl(['Data',...RIND.map(x=>x[1]+(x[2]?` (${x[2]})`:'')),''],ent.slice(0,60).map(e=>{const m=metrics(e,a);return `<tr><td data-l="Data"><b>${e.d.slice(8)}/${e.d.slice(5,7)}</b></td>${RIND.map(([k,l,u,dir,dd])=>{if(m[k]==null)return `<td data-l="${l}"></td>`;const b=baseline(a,e.d,k);const z=b.mu!=null&&b.sd>0?(m[k]-b.mu)/b.sd*dir:null;return `<td class="st ${z==null?'base':z<=-1?'lo':z>=1?'hi':'ok'}" data-l="${l}">${nf(m[k],dd)}</td>`}).join('')}<td><button class="btn ghost sm" data-ded="${esc(e.id)}">Modifica</button> <button class="btn ghost sm" data-ddel="${esc(e.id)}">Elimina</button></td></tr>`}),'stack hist'):'<p class="empty">Nessuna giornata registrata.</p>'}
+ <details class="drop" style="margin-top:22px"><summary>Storico delle giornate</summary>
+ ${ent.length?tbl(['Data',...RIND.map(x=>x[1]+(x[2]?` (${x[2]})`:'')),''],ent.slice(0,60).map(e=>{const m=metrics(e,a);return `<tr><td data-l="Data"><b>${e.d.slice(8)}/${e.d.slice(5,7)}</b></td>${RIND.map(([k,l,u,dir,dd])=>{if(m[k]==null)return `<td data-l="${l}"></td>`;const b=baseline(a,e.d,k);const z=b.mu!=null&&b.sd>0?(m[k]-b.mu)/b.sd*dir:null;return `<td class="st ${z==null?'base':z<=-1?'lo':z>=1?'hi':'ok'}" data-l="${l}">${nf(m[k],dd)}</td>`}).join('')}<td><button class="btn ghost sm" data-ded="${esc(e.id)}">Modifica</button> <button class="btn ghost sm" data-ddel="${esc(e.id)}">Elimina</button></td></tr>`}),'stack hist'):'<p class="empty">Nessuna giornata registrata.</p>'}</details>
  <details class="method"><summary>Come leggere i numeri e fonti</summary><ul><li>Colori: rosso = sotto la norma, verde = sopra la norma, nero = nella norma. Ogni indicatore è confrontato con la linea di base dell'atleta: media ± DS dei suoi valori nei 28 giorni precedenti (servono almeno 3 giornate).</li>
  <li>Squat: % 1RM stimato dalla velocità media con la tabella di 80 uomini allenati (1RM a 0,32 ± 0,03 m/s; 70 % a 0,82, 80 % a 0,67, 90 % a 0,50 m/s). <span class="ref">${cite('sanchezmedina2017').replace(/<br>/g,' ')}</span></li>
  <li>Panca: % 1RM = 110,893 − 64,187 × MPV (errore standard 3,4 % 1RM); stime affidabili con carichi dal 70 al 90 % 1RM, non dal 40 al 60 %. <span class="ref">${cite('marques2025').replace(/<br>/g,' ')}</span> Velocità media al 1RM 0,16 ± 0,04 m/s; il rapporto velocità–%1RM resta stabile anche quando il 1RM sale. <span class="ref">${cite('gonzalezbadillo2010').replace(/<br>/g,' ')}</span></li>
@@ -629,11 +629,13 @@ ${go?`
 `:`
  <section class="hero"><h2>Nuova seduta</h2><label class="hdate">Data<input type="date" id="tDate" value="${D.d}"></label><button type="button" class="btn pri go" id="tGo">Inizia</button></section>
 `}
- <h3 style="margin-top:22px">Ultimi 14 giorni</h3>
+ <details class="drop" style="margin-top:22px"><summary>Storico delle sedute</summary>
+ <h3 style="margin-top:6px">Ultimi 14 giorni</h3>
  ${days.length?tbl(['Data','Sedute','sRPE (UA)','Tonnellaggio (kg)'],days.map(x=>{const ua=x.ss.reduce((t,s)=>t+(+s.m||0)*(+s.r||0),0);const to=x.ss.reduce((t,s)=>t+tonn(s),0);
   return `<tr><td data-l="Data"><b>${x.d.slice(8)}/${x.d.slice(5,7)}</b></td><td data-l="Sedute">${x.ss.map(s=>`${esc(s.ty)} · ${s.m} min · RPE ${nf(s.r,dec(s.r))}`).join('<br>')||'—'}</td><td class="v" data-l="sRPE">${x.ss.length?Math.round(ua):'—'}</td><td data-l="Tonnellaggio">${to?Math.round(to):'—'}</td></tr>`})):'<p class="empty">Nessuna seduta negli ultimi 14 giorni.</p>'}
  <h3 style="margin-top:22px">Sedute registrate</h3>
  ${tr.length?tbl(['Data','Tipo','Min','RPE','sRPE (UA)','Esercizi',''],tr.slice(0,60).map(s=>`<tr><td data-l="Data"><b>${s.d.slice(8)}/${s.d.slice(5,7)}/${s.d.slice(0,4)}</b></td><td data-l="Tipo">${esc(s.ty)}</td><td data-l="Min">${s.m}</td><td data-l="RPE">${nf(s.r,dec(s.r))}</td><td class="v" data-l="sRPE">${Math.round(s.m*s.r)}</td><td data-l="Esercizi">${setsOf(s).filter(e=>e.n).map(exTxt).join('<br>')||'—'}${s.note?`<br><i>${esc(s.note)}</i>`:''}</td><td><button class="btn ghost sm" data-ted="${esc(s.id)}">Modifica</button> <button class="btn ghost sm" data-tdel="${esc(s.id)}">Elimina</button></td></tr>`),'stack hist'):'<p class="empty">Nessuna seduta registrata.</p>'}
+ </details>
  <details class="method"><summary>Come si calcola e fonti</summary><ul><li>Ogni seduta salvata qui entra anche nel carico (sRPE, ACWR, monotonia) della sezione «Carico».</li>
  <li>Carico della seduta = RPE × minuti (sRPE), chiesto circa 30 minuti dopo la fine. <span class="ref">${cite('foster2001').replace(/<br>/g,' ')}</span></li>
  <li>Tonnellaggio = somma di ripetizioni × kg di ogni serie.</li>
@@ -798,6 +800,11 @@ function goldSide(k,h,v,a){const bw=+a.bw;const mine=[];
  if(v!=null&&(k==='sq'||k==='bp'||k==='dl')&&bw>0)mine.push(`Il tuo 1RM = <b>${nf(v/bw,2)} × peso corporeo</b>${k==='sq'?` <span class="st ${v/bw>=2?'hi':'ok'}">${v/bw>=2?'sopra':'sotto'} la soglia di 2,0</span>`:''}`);
  if(v!=null&&k==='cmj'){const g=a.sx==='F'?27:36;mine.push(`Media NCAA ${a.sx==='F'?'donne':'uomini'}: ${g} cm · tu ${nf(v,1)} cm`);if(bw>0){const p=60.7*v+45.3*bw-2055;if(p>0)mine.push(`Potenza di picco stimata (Sayers): <b>${nf(p/bw,1)} W/kg</b> · stima, errore ampio`)}}
  return `${h}<details class="gold"><summary>Valori di riferimento</summary>${goldCompact(k,mine,true)}</details>`}
+// Readiness essenziale: indicatore, valore del giorno (colorato) e stato
+function readyCompact(a,e){const m=metrics(e,a);const rows=RIND.filter(([k])=>m[k]!=null).map(([k,l,u,dir,dd])=>{const b=baseline(a,e.d,k);let st='base',tx='base in costruzione';if(b.mu!=null){const z=b.sd>0?(m[k]-b.mu)/b.sd*dir:0;st=z<=-1?'lo':z>=1?'hi':'ok';tx=st==='lo'?'sotto la norma':st==='hi'?'sopra la norma':'nella norma'}
+  return `<li class="${st}"><span>${l}</span><b class="st ${st}">${nf(m[k],dd)}${u?' '+u:''}</b><small class="st ${st}">${tx}</small></li>`});
+ const lo=rows.filter(r=>r.startsWith('<li class="lo"')).length;
+ return `<p class="rsum st ${lo?'lo':'ok'}">${lo?`${lo} ${lo===1?'indicatore sotto':'indicatori sotto'} la norma`:'Nessun indicatore sotto la norma'}</p><ul class="rlist">${rows.join('')}</ul>`}
 
 
 // ---- Scrittore PDF (dall'atlante) ----
