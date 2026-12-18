@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diario del preparatore</title>
+<title>CoachDesk</title>
 <meta name="claude:search" content="App per telefono per registrare gli allenamenti propri e degli atleti: diario delle sedute con esercizi, serie e carichi, readiness giornaliera (benessere, CMJ, drop jump, VBT, sprint), monitoraggio del carico con sRPE, ACWR e monotonia, e calcolatori di 1RM, frequenza cardiaca, Yo-Yo, 30-15 IFT e indici di salto. Ogni formula riporta la fonte scientifica. Interfaccia rossa da pista d'atletica con barra di navigazione in basso, come un'app di allenamento.">
 <meta name="theme-color" content="#c13e28">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Diario">
+<meta name="apple-mobile-web-app-title" content="CoachDesk">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -125,7 +125,7 @@ body.onwel header.top,body.onwel nav.bar{display:none}body.onwel{padding-bottom:
 #v-benvenuto{position:fixed;inset:0;z-index:8;overflow:auto;background:var(--red);color:#fff;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
 .wel{min-height:100%;max-width:440px;margin-inline:auto;display:flex;flex-direction:column;justify-content:center;gap:10px;transition:opacity .25s,transform .25s}
 .wel.out{opacity:0;transform:scale(.97)}
-.logo{width:76px;height:76px;border-radius:20px;background:#fff;color:var(--red);font:700 48px/76px "Barlow Condensed",sans-serif;text-align:center;box-shadow:inset 0 -12px 0 var(--sig)}
+.logo{width:104px;height:104px;display:block;filter:drop-shadow(0 8px 18px rgba(0,0,0,.25))}.wmark{font:700 40px/1 "Barlow Condensed",sans-serif;color:#fff;margin:2px 0 6px;letter-spacing:.3px}.wmark span{color:var(--sig)}
 .wt{font-size:clamp(52px,15vw,76px);color:#fff;margin-top:10px}
 .wsub{margin:0 0 14px;font-weight:600;opacity:.85}
 .wbox{background:var(--bg);color:var(--ink);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
@@ -210,7 +210,7 @@ body.onsed main{padding-bottom:80px}
 </head>
 <body>
 <header class="top"><div class="in">
-<h1>Diario <span>del preparatore</span></h1>
+<h1>Coach<span>Desk</span></h1>
 <div class="hp"><a class="prof" href="#benvenuto" id="pBtn" aria-label="Cambia profilo">Profilo</a><label class="inl" style="color:#fff" id="cLab">Atleta <select id="cSel" aria-label="Atleta attivo"></select></label></div>
 </div></header>
 
@@ -360,7 +360,7 @@ function renderBen(){const box=$('t-ben');if(!box)return;
  const cur=opts.some(o=>o[0]===prof)?prof:(opts[0]?opts[0][0]:'');
  if(!opts.length&&!pEdit)pEdit='new';
  const pe=pEdit&&pEdit!=='new'?store.prof.find(p=>p.id===pEdit):null;
- box.innerHTML=`<div class="wel"><div class="logo" aria-hidden="true">D</div><h2 id="h-b" class="wt">Benvenuto</h2><p class="wsub">Diario del preparatore</p>
+ box.innerHTML=`<div class="wel"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#fff"/><polyline points="16,56 32,56 40,36 52,70 62,26 70,48 84,48" fill="none" stroke="#c13e28" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="76" width="68" height="9" rx="4.5" fill="#f4c430"/></svg><p class="wmark">Coach<span>Desk</span></p><h2 id="h-b" class="wt">Benvenuto</h2>
  <div class="wbox">${opts.length?`<label for="pPick">Profilo</label><select id="pPick">${opts.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('')}</select>
  <button class="btn wgo" id="pGo">Entra</button>`:`<p class="wnone">Non hai ancora un profilo: crea il primo, per esempio il nome della squadra, «Clienti personal» o «Io».</p>`}
  <div class="wlinks"><button class="lnk" id="pNew">+ Nuovo profilo</button>${opts.length&&cur!=='_none'?`<button class="lnk" id="pRen">Modifica profilo</button>`:''}</div>
@@ -895,12 +895,12 @@ class Pdf{constructor(){this.pages=[];this.add()}
  out(){const objs=[];const o=s=>{objs.push(s);return objs.length};
   const f1=o('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),f2=o('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
   const pagesId=objs.length+1+this.pages.length*2+0;const kids=[];
-  this.pages.forEach((c,i)=>{c.push(`BT /F1 7.5 Tf 0.36 0.36 0.38 rg 48 28 Td (${enc('Diario del preparatore · pagina '+(i+1)+' di '+this.pages.length)}) Tj ET`);const st=c.join('\n');const cs=o(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);kids.push(o(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cs} 0 R >>`))});
+  this.pages.forEach((c,i)=>{c.push(`BT /F1 7.5 Tf 0.36 0.36 0.38 rg 48 28 Td (${enc('CoachDesk · pagina '+(i+1)+' di '+this.pages.length)}) Tj ET`);const st=c.join('\n');const cs=o(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);kids.push(o(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cs} 0 R >>`))});
   o(`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`);const cat=o(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
   let s='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];objs.forEach((b,i)=>{off.push(s.length);s+=`${i+1} 0 obj\n${b}\nendobj\n`});const x=s.length;
   s+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n${off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R >>\nstartxref\n${x}\n%%EOF`;
   const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u}}
-function pdfHead(p,title,sub){p.rect(0,770,595,72,'#c13e28');p.text(48,810,'DIARIO DEL PREPARATORE',9,true,'#ffffff');p.text(48,788,title,20,true,'#ffffff');p.y=752;if(sub)p.para(sub,9.5,false,'#5b5d62')}
+function pdfHead(p,title,sub){p.rect(0,770,595,72,'#c13e28');p.text(48,810,'COACHDESK',9,true,'#ffffff');p.text(48,788,title,20,true,'#ffffff');p.y=752;if(sub)p.para(sub,9.5,false,'#5b5d62')}
 const refLine=k=>{const r=R[k];return `${r[0]} (${r[1]}). ${r[2]}. ${r[3]}. ${r[4]?'PubMed '+r[4]:''}${r[5]?(r[4]?' · ':'')+'doi:'+r[5]:''}`};
 function pdfRefs(p,keys){p.h('Fonti');[...new Set(keys.join(' ').split(' ').filter(k=>R[k]))].forEach(k=>p.para('· '+refLine(k),7.5,false,'#16171a'))}
 async function saveFile(name,bytes,btn){const msg=t=>{if(btn){const o=btn.textContent;btn.textContent=t;setTimeout(()=>btn.textContent=o,2600)}};
