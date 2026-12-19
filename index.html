@@ -2578,6 +2578,8 @@ claudino2017:["Claudino JG, Cronin J, Mezêncio B, et al.",2017,"The countermove
 mclean2010:["McLean BD, Coutts AJ, Kelly V, et al.",2010,"Neuromuscular, endocrine, and perceptual fatigue responses during different length between-match microcycles in professional rugby league players","Int J Sports Physiol Perform 5:367-383","20861526","10.1123/ijspp.5.3.367"],
 varga2026:["Varga Z, Lukács G, Gárdonyi A, et al.",2026,"Preliminary field evaluation and exploratory external-association analysis of a modified wellness questionnaire for short-term monitoring in elite male water polo players","Front Sports Act Living 8:1902609","42682523","10.3389/fspor.2026.1902609"],
 he2026:["He A, Wang P, Franchini E, et al.",2026,"Relationships between general physical performance and judo-specific power outputs in elite judo athletes: an allometric approach","BMC Sports Sci Med Rehabil 18:413","42732077","10.1186/s13102-026-02003-1"],
+stratford2021:["Stratford C, Dos'Santos T, McMahon JJ",2021,"The 10/5 repeated jumps test: are 10 repetitions and three trials necessary?","Biomechanics 1:1-14","","10.3390/biomechanics1010001"],
+clancy2026:["Clancy CP, Collins KD, Comyns TM",2026,"Reliability of the Output Sports inertial measurement unit in measuring a reactive strength index from the drop jump and 10-5 rebound jump test","Sports (Basel) 14:15","","10.3390/sports14010015"],
 sole2018:["Sole CJ, Suchomel TJ, Stone MH",2018,"Preliminary scale of reference values for evaluating reactive strength index-modified in male and female NCAA Division I athletes","Sports (Basel) 6:133","30380639","10.3390/sports6040133"],
 mcmahon2022:["McMahon JJ, Ripley NJ, Comfort P",2022,"Force plate-derived countermovement jump normative data and benchmarks for professional rugby league players","Sensors (Basel) 22:8669","36433265","10.3390/s22228669"],
 valenzuela2020:["Valenzuela PL, McGuigan M, Sánchez-Martínez G, et al.",2020,"Reference power values for the jump squat exercise in elite athletes: a multicenter study","J Sports Sci 38:2273-2278","","10.1080/02640414.2020.1783150"],
@@ -2807,15 +2809,16 @@ function metrics(e,a){const m={};const w=e.w||{};const ws=WITEMS.map(([k])=>+w[k
  Object.keys(LIFTS).forEach(l=>{const mv=a&&a.mvt&&a.mvt[l];const x=liftCalc(l,e.vbt&&e.vbt[l],mv);if(x.ind)m['rm_'+l]=x.ind;else if(x.gen)m['rm_'+l]=x.gen;m['x_'+l]=x;if(x.vl!=null)m['vl_'+l]=x.vl});
  ['s10','s20','s30'].forEach(k=>{const t=nums(e.sp&&e.sp[k]);if(t.length)m[k]=Math.min(...t)});
  const t5=nums(e.cod);if(t5.length){m.c505=Math.min(...t5);if(m.s10)m.codd=m.c505-m.s10}
+ const rjv=parseFloat(String(e.rjv??'').replace(',','.'));const rr=(e.rj||[]).map(([h,ct])=>[parseFloat(h),parseFloat(ct)]).filter(([h,ct])=>h>0&&ct>0).map(([h,ct])=>h/100/(ct/1000)).sort((x,y)=>y-x).slice(0,5);if(rjv>0)m.rj=rjv;else if(rr.length)m.rj=avg(rr);if(rr.length)m.rjN=rr.length;
  return m}
-const RIND=[["well","Benessere (somma 5–25)","",1,0],["cmj","CMJ medio","cm",1,1],["rsi","RSI medio (drop jump)","m/s",1,2],["rm_sq","1RM del giorno, squat","kg",1,1],["rm_bp","1RM del giorno, panca","kg",1,1],["rm_dl","1RM del giorno, stacco","kg",1,1],["s10","Sprint 10 m","s",-1,2],["s20","Sprint 20 m","s",-1,2],["s30","Sprint 30 m","s",-1,2],["c505","505","s",-1,2],["codd","Deficit di cambio di direzione","s",-1,2]];
+const RIND=[["well","Benessere (somma 5–25)","",1,0],["cmj","CMJ medio","cm",1,1],["rsi","RSI medio (drop jump)","m/s",1,2],["rj","RSI 10/5","m/s",1,2],["rm_sq","1RM del giorno, squat","kg",1,1],["rm_bp","1RM del giorno, panca","kg",1,1],["rm_dl","1RM del giorno, stacco","kg",1,1],["s10","Sprint 10 m","s",-1,2],["s20","Sprint 20 m","s",-1,2],["s30","Sprint 30 m","s",-1,2],["c505","505","s",-1,2],["codd","Deficit di cambio di direzione","s",-1,2]];
 function baseline(a,d,k){const from=addD(d,-28);const v=(a.daily||[]).filter(e=>e.d<d&&e.d>=from).map(e=>metrics(e,a)[k]).filter(x=>x!=null);if(v.length<3)return{n:v.length};const mu=avg(v);const sd=Math.sqrt(v.reduce((s,x)=>s+(x-mu)**2,0)/(v.length-1));return{n:v.length,mu,sd}}
 function spark(a,k,dir){const end=today();const pts=(a.daily||[]).filter(e=>e.d>=addD(end,-41)).map(e=>[e.d,metrics(e,a)[k]]).filter(p=>p[1]!=null).sort((x,y)=>x[0].localeCompare(y[0]));if(pts.length<2)return '';
  const W=150,H=34;const vs=pts.map(p=>p[1]);const lo=Math.min(...vs),hi=Math.max(...vs);const day=s=>(new Date(s+'T00:00:00Z')-new Date(addD(end,-41)+'T00:00:00Z'))/864e5;
  const P=pts.map(p=>`${(day(p[0])/41*W).toFixed(1)},${(H-3-(hi>lo?(p[1]-lo)/(hi-lo):.5)*(H-6)).toFixed(1)}`);
  return `<svg viewBox="0 0 ${W} ${H}" class="spark" role="img" aria-label="Andamento ultimi 42 giorni"><polyline points="${P.join(' ')}"/><circle cx="${P[P.length-1].split(',')[0]}" cy="${P[P.length-1].split(',')[1]}" r="3"/></svg>`}
 let dDraft=null;
-function blankDay(d){return{d,note:'',w:{},cmj:['','',''],dj:[['',''],['',''],['','']],vbt:{sq:{pts:[['',''],['',''],['','']],v1:'',vn:''},bp:{pts:[['',''],['',''],['','']],v1:'',vn:''},dl:{pts:[['',''],['',''],['','']],v1:'',vn:''}},sp:{s10:['',''],s20:['',''],s30:['','']},cod:['','']}}
+function blankDay(d){return{d,note:'',w:{},cmj:['','',''],dj:[['',''],['',''],['','']],vbt:{sq:{pts:[['',''],['',''],['','']],v1:'',vn:''},bp:{pts:[['',''],['',''],['','']],v1:'',vn:''},dl:{pts:[['',''],['',''],['','']],v1:'',vn:''}},sp:{s10:['',''],s20:['',''],s30:['','']},cod:['',''],rj:[['',''],['',''],['',''],['',''],['','']],rjv:''}}
 function renderDaily_atlante(){
  const box=$('t-day');if(!box)return;const a=getA();
  if(!a){box.innerHTML=noClient;return}
@@ -2876,6 +2879,7 @@ function liveDaily(a){const D=dDraft;if(!D)return;const m=metrics(D,a);const set
   let h='';if(x.ind)h+=big('1RM del giorno (profilo individuale)',nf(x.ind,1)+' kg');if(x.gen)h+=big('1RM del giorno (equazione generale)',nf(x.gen,1)+' kg',x.genLow?'solo carichi sotto il 70 % 1RM: stima poco affidabile':'');
   if(l==='dl'&&!x.ind&&x.pts.length>=2)h+=`<p class="warn">Per lo stacco inserisci la velocità al 1RM dell'atleta.</p>`;
   if(x.vl!=null)h+=big('Perdita di velocità nella serie',nf(x.vl,1)+' %');const b=baseline(a,D.d,'rm_'+l);if(m['rm_'+l]&&b.mu)h+=`<p class="note">Rispetto alla linea di base (${nf(b.mu,1)} kg): ${(m['rm_'+l]-b.mu)/b.mu*100>=0?'+':''}${nf((m['rm_'+l]-b.mu)/b.mu*100,1)} %</p>`;set('out-'+l,goldSide(l,h,m['rm_'+l],a))});
+ set('out-rj',goldSide('rj',m.rj!=null?big('RSI 10/5',nf(m.rj,2)+' m/s',parseFloat(D.rjv)>0?'valore dello strumento':`media dei ${m.rjN} salti migliori`+(m.rjN<5?' (ne servono 5)':'')):'',m.rj,a));
  set('out-sp',['s10','s20','s30'].filter(k=>m[k]!=null).map(k=>big(k.slice(1)+' m migliore',nf(m[k],2)+' s')).join(''));
  set('out-cod',m.c505!=null?big('505 migliore',nf(m.c505,2)+' s',m.codd!=null?'deficit '+nf(m.codd,2)+' s':'inserisci anche lo sprint 10 m per il deficit'):'')}
 function readyRows(a,e){const m=metrics(e,a);const rows=RIND.filter(([k])=>m[k]!=null).map(([k,l,u,dir,dd])=>{const b=baseline(a,e.d,k);let st='linea di base in costruzione',ch='—',cls=' base';
@@ -2991,6 +2995,19 @@ ${go?`
 
 // ---- Carico: numeri grandi al centro, grafico e tabella in tendina, andamento degli esercizi con VBT ----
 let lView='';
+const LRD=[['cmj','Altezza del CMJ (cm)'],['rsi','RSI del drop jump'],['rj','RSI del test 10/5']];
+function lReady(a,k){const I=RIND.find(x=>x[0]===k);const [,lab,u,dir,dd]=I;const nm=LRD.find(x=>x[0]===k)[1];
+ const h=(a.daily||[]).slice().sort((x,y)=>x.d.localeCompare(y.d)).map(e=>{const v=metrics(e,a)[k];if(v==null)return null;const b=baseline(a,e.d,k);const z=b.mu!=null&&b.sd>0?(v-b.mu)/b.sd*dir:null;return{d:e.d,v,b,box:e.djbox,st:z==null?'base':z<=-1?'lo':z>=1?'hi':'ok'}}).filter(Boolean);
+ const zt=nm+' nel tempo';const chart=big=>rTrendChart(a,k,big);const fd=d=>`${d.slice(8)}/${d.slice(5,7)}/${d.slice(0,4)}`;
+ if(!h.length)return{zt,chart,html:`<p class="empty" style="margin-top:18px">Nessun dato: registra il test in «Readiness».</p>`};
+ const last=h[h.length-1];const b=last.b;const tx={lo:'sotto la norma',hi:'sopra la norma',ok:'nella norma',base:'base in costruzione'}[last.st];const ch=b.mu!=null?(last.v-b.mu)/b.mu*100:null;
+ const html=`<div class="bigk"><div><span>Ultimo valore</span><b class="st ${last.st}">${nf(last.v,dd)}<small> ${u}</small></b><small>${fd(last.d)}${k==='rsi'&&last.box?` · box ${esc(last.box)} cm`:''}</small></div><div><span>Rispetto alla linea di base</span><b class="st ${last.st}">${ch!=null?(ch>=0?'+':'')+nf(ch,1)+'<small> %</small>':'—'}</b><small class="st ${last.st}">${tx}${b.mu!=null?` · media ${nf(b.mu,dd)} ± ${nf(b.sd,dd)}`:' · servono 3 giornate in 28 giorni'}</small></div></div>
+  <details class="drop"><summary>Grafico</summary><div class="chartbox"><h3 class="ctit">${esc(nm)}</h3>${chart(false)}${zoomBtn}</div></details>
+  <details class="drop"><summary>Tabella</summary>${tbl(['Data',lab+' ('+u+')',...(k==='rsi'?['Box (cm)']:[]),'Stato'],h.slice(-30).reverse().map(x=>`<tr><td data-l="Data"><b>${fd(x.d)}</b></td><td class="v st ${x.st}" data-l="Valore">${nf(x.v,dd)}</td>${k==='rsi'?`<td data-l="Box">${x.box?esc(x.box):'—'}</td>`:''}<td class="st ${x.st}" data-l="Stato">${{lo:'sotto la norma',hi:'sopra la norma',ok:'nella norma',base:'base in costruzione'}[x.st]}</td></tr>`),'wk')}</details>
+  <details class="method"><summary>Come si calcola e fonti</summary><ul><li>Dati presi dai test registrati in «Readiness». ${k==='cmj'?'Valore = media delle prove del giorno.':k==='rsi'?'RSI = altezza (m) / contatto (s), media delle prove del giorno. Confronta solo valori presi con lo stesso box.':'RSI = altezza (m) / contatto (s), media dei 5 salti migliori.'}</li>
+  <li>Colori: ogni valore è confrontato con la media ± DS dell'atleta nei 28 giorni precedenti (servono almeno 3 giornate). Rosso sotto di almeno 1 DS, verde sopra di almeno 1 DS, nero in mezzo: soglia di 1 DS = scelta di impostazione.</li>
+  ${k==='cmj'?`<li>Per il monitoraggio la media delle prove è più sensibile del salto migliore. <span class="ref">${cite('claudino2017').replace(/<br>/g,' ')}</span></li>`:k==='rj'?`<li>Il test 10/5 è affidabile (ICC 0,97; CV 6 %). <span class="ref">${cite('stratford2021').replace(/<br>/g,' ')} · ${cite('clancy2026').replace(/<br>/g,' ')}</span></li>`:''}</ul></details>`;
+ return{zt,chart,html}}
 const exKey=n=>String(n||'').trim().toLowerCase();
 function vbtNames(a){const m=new Map();(a.train||[]).forEach(s=>setsOf(s).forEach(e=>{if(e.v&&e.n&&e.s.some(x=>num_(x[3])>0)){const k=exKey(e.n);if(!m.has(k))m.set(k,e.n.trim())}}));return [...m.entries()]}
 function vbtHist(a,key){const out=[];(a.train||[]).slice().sort((x,y)=>x.d.localeCompare(y.d)).forEach(s=>setsOf(s).forEach(e=>{if(!e.v||exKey(e.n)!==key)return;const l=liftOf(e.n);const ss=e.s.filter(x=>num_(x[3])>0);if(!ss.length)return;
@@ -3005,10 +3022,11 @@ const zoomBtn='<button type="button" class="zoom" id="lZoom" aria-label="Ingrand
 function renderLoad(){
  const box=$('t-car');if(!box)return;const a=getA();
  if(!a){box.innerHTML=noClient;return}
- const names=vbtNames(a);if(lView&&!names.some(([k])=>k===lView))lView='';
- const sel=`<label class="vsel">Cosa vuoi vedere<select id="lView"><option value="">Carico della seduta (sRPE)</option>${names.map(([k,n])=>`<option value="${esc(k)}"${k===lView?' selected':''}>${esc(n)} · velocità (VBT)</option>`).join('')}</select></label>${names.length?'':'<p class="note">Gli esercizi compaiono qui quando registri la velocità con il tasto VBT in «Allenamento».</p>'}`;
+ const names=vbtNames(a);if(lView&&!lView.startsWith('r:')&&!names.some(([k])=>k===lView))lView='';
+ const sel=`<label class="vsel">Cosa vuoi vedere<select id="lView"><option value="">Carico della seduta (sRPE)</option><optgroup label="Test di readiness">${LRD.map(([k,l])=>`<option value="r:${k}"${'r:'+k===lView?' selected':''}>${l}</option>`).join('')}</optgroup>${names.length?'<optgroup label="Esercizi con VBT">':''}${names.map(([k,n])=>`<option value="${esc(k)}"${k===lView?' selected':''}>${esc(n)} · velocità (VBT)</option>`).join('')}${names.length?'</optgroup>':''}</select></label>${names.length||lView.startsWith('r:')?'':'<p class="note">Gli esercizi compaiono qui quando registri la velocità con il tasto VBT in «Allenamento».</p>'}`;
  const end=today();let html,chart,zt;
- if(!lView){
+ if(lView.startsWith('r:')){const r=lReady(a,lView.slice(2));html=r.html;chart=r.chart;zt=r.zt}
+ else if(!lView){
   const k=wk(a,end);const ss=(a.load||[]).slice().sort((x,y)=>y.d.localeCompare(x.d));const weeks=[0,1,2,3,4,5,6,7].map(i=>{const e=addD(end,-7*i);return{e,...wk(a,e)}});
   chart=big=>wkChart(a,big);zt='Carico settimanale';
   html=`<div class="bigk"><div><span>Carico ultimi 7 giorni</span><b>${Math.round(k.sum)}<small> UA</small></b></div><div><span>ACWR (7:28)</span><b class="st ${acC(k.acwr)}">${k.acwr!=null?nf(k.acwr,2):'—'}</b><small>${k.acwr!=null?zone(k.acwr):'servono 4 settimane di dati'}</small></div></div>
@@ -3036,7 +3054,7 @@ function renderLoad(){
  box.innerHTML=`<p class="status" aria-live="polite"></p>${sel}${html}`;
  setStatus(STX[store.mode]);
  $('lView').onchange=e=>{lView=e.target.value;const o=[...box.querySelectorAll('details.drop')].map(d=>d.open);renderLoad();box.querySelectorAll('details.drop').forEach((d,i)=>d.open=!!o[i])};
- $('lZoom').onclick=()=>openZoom(zt+' · '+(a.name||''),chart);
+ if($('lZoom'))$('lZoom').onclick=()=>openZoom(zt+' · '+(a.name||''),chart);
  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{a.load=a.load.filter(s=>s.t!==b.dataset.del);persist(a);renderLoad()});
 }
 
@@ -3068,7 +3086,11 @@ const GOLD={
   ['RSI, velocisti d\'élite, box 30 cm','2,36 ± 0,30 (100 m) · 2,34 ± 0,57 (400 m) m/s','10 atleti; contatto ≈ 0,19 s','montoro2024'],
   ['RSI, pallavolo indoor, livello nazionale','2,08 ± 0,53 m/s','uomini','jiang2026'],
   ['RSI, judo d\'élite','uomini 1,52 ± 0,56 m/s (box 40 cm) · donne 1,44 ± 0,48 m/s (box 30 cm)','','he2026']],
-  no:'RSI = altezza del salto (m) / tempo di contatto (s). Confronta solo valori presi dalla stessa altezza del box.'}
+  no:'RSI = altezza del salto (m) / tempo di contatto (s). Confronta solo valori presi dalla stessa altezza del box.'},
+ rj:{t:'Test 10/5 RSI',rows:[
+  ['RSI 10/5, universitari di vari sport (pedana di forza)','1,29 ± 0,31 m/s (prova 1) · contatto ≈ 0,20 s','25 uomini, ≥ 1 anno di pesi','stratford2021'],
+  ['RSI 10/5, hurling d\'élite (sensore al piede)','1,59 ± 0,24 m/s (prova 1)','20 uomini','clancy2026']],
+  no:'RSI = altezza del salto (m) / tempo di contatto (s), media dei 5 salti migliori. Strumenti diversi danno valori diversi: confronta l\'atleta con sé stesso.'}
 };
 function goldMine(k,a){const bw=+a.bw;const out=[];
  if(k==='sq'||k==='bp'||k==='dl'){const r=rmNear(a,today(),k);if(r)out.push(`1RM del giorno (Readiness ${r.d.slice(8)}/${r.d.slice(5,7)}): <b>${nf(r.v,1)} kg</b>${bw>0?` = <b>${nf(r.v/bw,2)} × peso corporeo</b>${k==='sq'?` <span class="st ${r.v/bw>=2?'hi':'ok'}">${r.v/bw>=2?'sopra':'sotto'} la soglia di 2,0</span>`:''}`:' · scrivi la massa nella scheda atleta per la forza relativa'}`)}
@@ -3080,7 +3102,7 @@ function goldMine(k,a){const bw=+a.bw;const out=[];
 function goldBox(k,a){const G=GOLD[k];if(!G)return '';const mine=a?goldMine(k,a):[];
  return `<details class="gold"><summary>Valori di riferimento · ${G.t}</summary>${mine.length?`<div class="gmine">${mine.map(x=>`<p>${x}</p>`).join('')}</div>`:''}<dl>${G.rows.map(([l,v,n,r])=>`<dt>${l}</dt><dd><b>${v}</b>${n?` · ${n}`:''} <span class="ref">${cite(r).replace(/<br>/g,' ')}</span></dd>`).join('')}</dl>${G.no?`<p class="note">${G.no}${k==='cmj'?` <span class="ref">${cite('tessier2013').replace(/<br>/g,' ')}</span>`:''}</p>`:''}</details>`}
 // ---- Readiness: andamento nel tempo con media mobile ± 1 DS (28 giorni precedenti) ----
-const TMAP={'0':'well','1':'cmj','2':'rsi','3':'rm_sq','4':'rm_bp','5':'rm_dl','6':'s10','7':'c505'};
+const TMAP={'0':'well','1':'cmj','2':'rsi','8':'rj','3':'rm_sq','4':'rm_bp','5':'rm_dl','6':'s10','7':'c505'};
 function rTrendChart(a,k,big){const I=RIND.find(x=>x[0]===k);const [,lab,u,dir,dd]=I;
  const pts=(a.daily||[]).slice().sort((x,y)=>x.d.localeCompare(y.d)).map(e=>({d:e.d,v:metrics(e,a)[k]})).filter(p=>p.v!=null).slice(big?-40:-20).map(p=>{const b=baseline(a,p.d,k);const z=b.mu!=null&&b.sd>0?(p.v-b.mu)/b.sd*dir:null;return{...p,b,st:z==null?'base':z<=-1?'lo':z>=1?'hi':'ok'}});
  if(pts.length<2)return `<p class="empty">Servono almeno 2 giornate con «${esc(lab)}» per il grafico.</p>`;
@@ -3120,8 +3142,8 @@ const uaExp=()=>`<li><b>Cos'è l'UA.</b> UA vuol dire «unità arbitrarie»: è 
  <li>Carico della settimana = somma delle UA degli ultimi 7 giorni. Da qui si calcolano monotonia (media giornaliera / deviazione standard) e strain (carico settimanale × monotonia). <span class="ref">${cite('foster1998').replace(/<br>/g,' ')}</span></li>`;
 
 // ---- Readiness, versione semplice: stato in cima, un test alla volta, il resto in tendina ----
-const RTESTS=[["0","Benessere"],["1","CMJ"],["2","Drop jump"],["3","VBT squat"],["4","VBT panca piana"],["5","VBT stacco"],["6","Sprint"],["7","Cambio di direzione (505)"]];
-const RKEYS={"0":["well"],"1":["cmj"],"2":["rsi"],"3":["rm_sq"],"4":["rm_bp"],"5":["rm_dl"],"6":["s10","s20","s30"],"7":["c505"]};
+const RTESTS=[["0","Benessere"],["1","CMJ"],["2","Drop jump"],["8","Test 10/5 RSI"],["3","VBT squat"],["4","VBT panca piana"],["5","VBT stacco"],["6","Sprint"],["7","Cambio di direzione (505)"]];
+const RKEYS={"0":["well"],"1":["cmj"],"2":["rsi"],"8":["rj"],"3":["rm_sq"],"4":["rm_bp"],"5":["rm_dl"],"6":["s10","s20","s30"],"7":["c505"]};
 let rP='90',rHistOpen=false;
 function renderDaily(){
  const box=$('t-day');if(!box)return;const a=getA();
@@ -3135,6 +3157,7 @@ function renderDaily(){
   if(t==='0')return `<p class="hint">Da 1 a 5, dove 5 è lo stato migliore.</p><div class="fgrid">${WITEMS.map(([k,l])=>`<label>${l}<select data-p="w.${k}"><option value="">—</option>${[1,2,3,4,5].map(v=>`<option${+D.w[k]===v?' selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div><div class="out" id="out-w"></div>`;
   if(t==='1')return `<p class="hint">Altezza di ogni prova (cm), mani sui fianchi.</p><div class="trials">${D.cmj.map((x,i)=>inp('cmj.'+i,x,'cm',80)).join('')}${add('cmj','+ prova')}</div><div class="out" id="out-cmj"></div>`;
   if(t==='2')return `<label class="boxh">Altezza del box (cm)<input type="number" min="0" max="120" step="1" inputmode="numeric" data-p="djbox" value="${esc(D.djbox??a.djbox??'')}" placeholder="es. 30"></label><p class="hint">Usa lo stesso box ogni volta. Altezza del salto (cm) e contatto (ms) di ogni prova.</p><table class="mini"><thead><tr><th>Altezza (cm)</th><th>Contatto (ms)</th></tr></thead><tbody>${D.dj.map((p,i)=>`<tr><td>${inp(`dj.${i}.0`,p[0],'cm',90)}</td><td>${inp(`dj.${i}.1`,p[1],'ms',90)}</td></tr>`).join('')}</tbody></table>${add('dj','+ prova')}<div class="out" id="out-dj"></div>`;
+  if(t==='8')return `<p class="hint">10 salti di fila, mani sui fianchi: più in alto possibile, a terra il meno possibile. Scrivi altezza (cm) e contatto (ms) dei 5 salti migliori, oppure di tutti e 10: l'app usa i 5 migliori.</p><table class="mini"><thead><tr><th>Altezza (cm)</th><th>Contatto (ms)</th></tr></thead><tbody>${D.rj.map((p,i)=>`<tr><td>${inp(`rj.${i}.0`,p[0],'cm',90)}</td><td>${inp(`rj.${i}.1`,p[1],'ms',90)}</td></tr>`).join('')}</tbody></table>${D.rj.length<10?add('rj','+ salto'):''}<div class="out" id="out-rj"></div><details class="adv"><summary>Opzioni avanzate</summary><label>RSI 10/5 dato dallo strumento (m/s)<input type="number" step="0.01" inputmode="decimal" data-p="rjv" value="${esc(D.rjv??'')}" placeholder="se lo calcola già la pedana o l'app"></label></details>`;
   if(t==='3'||t==='4'||t==='5'){const l={'3':'sq','4':'bp','5':'dl'}[t];const L=D.vbt[l];const mv=(a.mvt&&a.mvt[l])||'';
    return `<p class="hint">Per ogni carico: kg e ${LIFTS[l].vel} della ripetizione migliore. Almeno 2 carichi, meglio tra 70 e 90 % 1RM.</p>
    <table class="mini"><thead><tr><th>kg</th><th>m/s</th><th>% 1RM</th></tr></thead><tbody>${L.pts.map((p,i)=>`<tr><td>${inp(`vbt.${l}.pts.${i}.0`,p[0],'kg',90)}</td><td>${inp(`vbt.${l}.pts.${i}.1`,p[1],'m/s',90)}</td><td class="v" id="pp-${l}-${i}">—</td></tr>`).join('')}</tbody></table>${add('vbt.'+l+'.pts','+ carico')}
@@ -3164,6 +3187,7 @@ function renderDaily(){
  <li>1RM del giorno: se c'è la velocità al 1RM dell'atleta usiamo la retta carico–velocità individuale, altrimenti la media delle stime dai carichi ≥ 70 % 1RM. Cautela: nello squat la velocità al 1RM variava molto tra giorni (CV 22,5 %) e il 1RM previsto differiva da quello reale; con velocità al 1RM di riferimento gli errori nella panca erano 8–20 %, mentre in atlete allenate l'errore era di 2–4 kg nella panca. <span class="ref">${cite('banyard2017').replace(/<br>/g,' ')} · ${cite('fernandes2021').replace(/<br>/g,' ')} · ${cite('caven2020').replace(/<br>/g,' ')}</span></li>
  <li>Perdita di velocità nella serie: con il 20 % stessi guadagni di forza nello squat e più CMJ (+9,5 % contro +3,5 %) rispetto al 40 %, con il 40 % di ripetizioni in meno; il 40 % dava più ipertrofia. <span class="ref">${cite('pareja2017').replace(/<br>/g,' ')}</span></li>
  <li>CMJ: per il monitoraggio la media delle prove è più sensibile del salto migliore a fatica e supercompensazione. Dopo una partita di rugby league CMJ e benessere percepito restano ridotti per almeno 48 ore e tornano alla base in circa 4 giorni. <span class="ref">${cite('claudino2017').replace(/<br>/g,' ')} · ${cite('mclean2010').replace(/<br>/g,' ')}</span></li>
+ <li>Test 10/5 RSI: dopo un contromovimento, 10 salti ripetuti; RSI = altezza (m) / contatto (s), media dei 5 salti migliori. Affidabile tra prove (ICC 0,97; CV 6 %) e una prova può bastare; con un sensore al piede ICC 0,89 e CV 5,2 %. <span class="ref">${cite('stratford2021').replace(/<br>/g,' ')} · ${cite('clancy2026').replace(/<br>/g,' ')}</span></li>
  <li>Benessere: i questionari brevi hanno bassa affidabilità tra atleti e grande variabilità individuale (cambiamento minimo rilevabile ≈ 1,7 punti sui punteggi compositi): confronta ogni atleta con sé stesso. <span class="ref">${cite('varga2026').replace(/<br>/g,' ')}</span></li>
  <li>Lo stato «sotto la norma» o «sopra la norma» scatta quando il valore si discosta di almeno 1 DS dalla linea di base: è una scelta di impostazione, non una soglia tratta dagli studi.</li></ul></details>`;
  setStatus(STX[store.mode]);
